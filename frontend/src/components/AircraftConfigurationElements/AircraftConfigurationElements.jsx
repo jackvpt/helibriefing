@@ -17,7 +17,6 @@ const AircraftConfigurationElements = () => {
   const configurationElements = useSelector(
     (state) => state.weightBalance.configurationElements,
   )
-  const totalWeights = useSelector((state) => state.weightBalance.totalWeights)
 
   // Local functions
   const handleWeightChange = (displayCode, weight) => {
@@ -50,10 +49,6 @@ const AircraftConfigurationElements = () => {
           </div>
         </div>
       ))}
-
-      <div className="container__aircraftConfigurationElements-totalWeight">
-        Total weight: {totalWeights} kg
-      </div>
     </div>
   )
 }

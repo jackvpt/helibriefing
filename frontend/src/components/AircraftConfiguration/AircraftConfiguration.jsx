@@ -27,6 +27,8 @@ const SEAT_COMPONENTS = {
   weight: Weight,
 }
 
+const fixedWeight = [35, 85, 90, 104]
+
 const AircraftConfiguration = ({ configuration }) => {
   // Redux store
   const dispatch = useDispatch()
@@ -48,7 +50,7 @@ const AircraftConfiguration = ({ configuration }) => {
   const MM_RIGHT = configuration.noSeatImage?.max_lateral ?? 0
   const SPAN_LONGITUDINAL = MM_REAR - MM_NOSE
   const SPAN_LATERAL = Math.abs(MM_LEFT - MM_RIGHT)
-  const SEAT_WIDTH = 500    
+  const SEAT_WIDTH = 500
   const SEAT_HEIGHT = 500
   const SEAT_SCALE_X = SEAT_WIDTH / SPAN_LONGITUDINAL
   const SEAT_SCALE_Y = SEAT_HEIGHT / SPAN_LATERAL
@@ -140,14 +142,25 @@ const AircraftConfiguration = ({ configuration }) => {
           <div className="container__aircraftConfiguration--image--customWeight--name">
             Custom weight
           </div>
-          <div className="container__aircraftConfiguration--image--customWeight--weight">
-            <WeightInput
-              value={customWeight}
-              onChange={(weight) =>
-                dispatch(setCustomWeight(weight === null ? 0 : Number(weight)))
-              }
-              trash={false}
-            />
+          <WeightInput
+            value={customWeight}
+            onChange={(weight) =>
+              dispatch(setCustomWeight(weight === null ? 0 : Number(weight)))
+            }
+            trash={false}
+          />
+          <div className="container__aircraftConfiguration--image--customWeight--buttonsBlock">
+            {fixedWeight.map((weight) => (
+              <button
+                key={weight}
+                type="button"
+                className="container__aircraftConfiguration--image--customWeight--buttonsBlock--button"
+                aria-controls={"Fixed weight"}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => dispatch(setCustomWeight(weight))}
+              >
+              {weight}
+            </button>))}
           </div>
         </div>
       </div>

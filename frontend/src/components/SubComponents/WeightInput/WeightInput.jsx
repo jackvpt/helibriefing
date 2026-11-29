@@ -49,7 +49,7 @@ const WeightInput = ({ value, onChange, step = 5, min = 0, trash = true }) => {
             className="container__weightInput--inputBlock--buttons--buttonAdjust"
             aria-label={`Increase of ${step}`}
             aria-controls={"Increase"}
-            onMouseDown={(e) => e.preventDefault()} // garde le focus dans l'input à la souris
+            onMouseDown={(e) => e.preventDefault()} // Keep focus on input when clicking the button
             onClick={() => adjust(step)}
           >
             <FontAwesomeIcon icon={faCaretUp} size="sm" />
