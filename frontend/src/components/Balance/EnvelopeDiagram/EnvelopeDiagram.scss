@@ -1,0 +1,46 @@
+@use "../../../styles/utils" as *;
+
+.container__envelopeDiagram {
+  width: 100%;
+  max-width: 640px;
+  height: auto;
+  color: $text-color-2;
+
+  &--grid {
+    stroke: $text-color-2;
+  }
+
+  &--frame {
+    fill: $primary-color-5;
+    stroke: currentColor;
+    cursor:crosshair;
+  }
+
+  &--tick {
+    fill: currentColor;
+    font-size: 11px;
+  }
+
+  &--axisLabel {
+    fill: currentColor;
+    font-size: 12px;
+  }
+
+  &--envelope {
+    fill: $primary-color-4;
+    stroke: $text-color-2;
+    stroke-width: 2;
+  }
+
+  &--cog {
+    stroke-width: 2.5;
+  }
+
+  &--cog--ok {
+    stroke: green;
+  }
+
+  &--cog--out {
+    stroke: red;
+  }
+}

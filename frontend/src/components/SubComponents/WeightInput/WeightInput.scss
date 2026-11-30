@@ -34,7 +34,6 @@
 
       &:focus,
       &:focus-visible {
-        outline: none;
         border-color: $primary-color-4;
       }
     }
@@ -70,8 +69,7 @@
         }
 
         &:focus-visible {
-          outline: 1px solid var(--focus, #1a73e8);
-          outline-offset: 2px;
+          outline: 1px solid $primary-color-4;
         }
       }
     }
