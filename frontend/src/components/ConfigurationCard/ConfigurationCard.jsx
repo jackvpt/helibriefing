@@ -6,17 +6,31 @@ import { useDispatch, useSelector } from "react-redux"
 
 // 🛠️ Redux
 import { setSelectedAircraftConfiguration } from "../../store/features/settingsSlice"
-import { setConfigurationElements, setConfigurationWeight } from "../../store/features/weightBalanceSlice"
+import {
+  setConfigurationElements,
+  setConfiguration,
+} from "../../store/features/weightBalanceSlice"
 
 // Models
 import ConfigurationElementModel from "../../models/ConfigurationElementModel"
+import { useGetAllAircrafts } from "../../hooks/useAircrafts"
 
 const ConfigurationCard = ({ configuration }) => {
+  // Hooks
+  const {data: aircrafts} = useGetAllAircrafts()
   const dispatch = useDispatch()
+
+  const selectedAircraft = useSelector(
+    (state) => state.settings.selectedAircraft.registration,
+  )
+  const aircraft = aircrafts?.find((aircraft) => aircraft.registration === selectedAircraft)
 
   const selectedConfiguration = useSelector(
     (state) => state.settings.selectedAircraft.configuration,
   )
+
+
+
   const isActive =
     selectedConfiguration && selectedConfiguration === configuration.name
 
@@ -24,11 +38,21 @@ const ConfigurationCard = ({ configuration }) => {
 
   // Local functions
   const handleClick = () => {
+      const configurationDetails = aircraft?.acceptedConfigurations?.find(
+    (config) => config.name === configuration.name,
+  )
     dispatch(setSelectedAircraftConfiguration(configuration.name))
-    dispatch(setConfigurationWeight(configuration.weight))
+    dispatch(
+      setConfiguration({
+        weight: configurationDetails.weight,
+        moments: configurationDetails.moments,
+      }),
+    )
     dispatch(
       setConfigurationElements(
-        configuration.elements.map((element) => new ConfigurationElementModel(element).toPayload()),
+        configuration.elements.map((element) =>
+          new ConfigurationElementModel(element).toPayload(),
+        ),
       ),
     )
   }

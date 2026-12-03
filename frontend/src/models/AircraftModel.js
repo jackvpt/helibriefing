@@ -36,9 +36,20 @@ export default class AircraftModel {
       lateral: data.emptyCog?.lateral ?? null,
     }
 
-    /** @type {{id: string | undefined, name: string[]}[]} */
+    /** @type {{  name: string,   weight: { unit: string, value: number },  arm: { unit: string, longitudinal: number, lateral: number } }[]} */
     this.acceptedConfigurations = (data.acceptedConfigurations ?? []).map(
-      ({ _id, name }) => ({ id: _id, name: name ?? [] }),
+      ({ name, weight, moments }) => ({
+        name: name ?? "",
+        weight: {
+          unit: weight?.unit ?? "kg",
+          value: weight?.value ?? 0,
+        },
+        moments: {
+          unit: moments?.unit ?? "millimeters",
+          longitudinal: moments?.longitudinal ?? 0,
+          lateral: moments?.lateral ?? 0,
+        },
+      }),
     )
   }
 

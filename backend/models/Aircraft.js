@@ -39,6 +39,23 @@ const aircraftSchema = mongoose.Schema(
     acceptedConfigurations: [
       {
         name: { type: String, required: true },
+        weight: {
+          unit: {
+            type: String,
+            enum: ["kg", "lbs"],
+            default: "kg",
+          },
+          value: { type: Number, default: 0 },
+        },
+        moments: {
+          unit: {
+            type: String,
+            enum: ["millimeters", "centimeters", "meters"],
+            default: "meters",
+          },
+          longitudinal: { type: Number, required: true },
+          lateral: { type: Number, required: true },
+        },
       },
     ],
   },

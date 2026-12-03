@@ -39,7 +39,7 @@ const AircraftConfiguration = ({ configuration }) => {
   )
 
   const storeElements = useSelector(
-    (state) => state.weightBalance.configurationElements,
+    (state) => state.weightBalance.configurationElements.elements,
   )
 
   const noSeatImage = configuration.noSeatImageSrc ?? ""

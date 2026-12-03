@@ -13,23 +13,23 @@ const WeightsReport = () => {
     (state) => state.weightBalance.aircraft.weight,
   )
   const configurationWeight = useSelector(
-    (state) => state.weightBalance.configurationWeight,
+    (state) => state.weightBalance.configuration?.weight || 0,
   )
   const emptyEquippedWeight = useSelector(
-    (state) => state.weightBalance.emptyEquippedWeight,
+    (state) => state.weightBalance.emptyEquipped.weight,
   )
   const configurationElementsWeight = useSelector(
-    (state) => state.weightBalance.configurationElementsWeight,
+    (state) => state.weightBalance.configurationElements.weight,
   )
   const zeroFuelWeight = useSelector(
-    (state) => state.weightBalance.zeroFuelWeight,
+    (state) => state.weightBalance.zeroFuel.weight,
   )
 
   const takeoffWeight = useSelector(
-    (state) => state.weightBalance.takeoffWeight,
+    (state) => state.weightBalance.takeoff.weight,
   )
   const landingWeight = useSelector(
-    (state) => state.weightBalance.landingWeight,
+    (state) => state.weightBalance.landing.weight,
   )
   return (
     <div className="container__weightsReport">
@@ -42,7 +42,7 @@ const WeightsReport = () => {
       {/** Configuration weight */}
       <WeightsReportRow
         label="Configuration weight:"
-        value={`${configurationWeight} kg`}
+        value={`${configurationWeight.value} ${configurationWeight.unit}`}
       />
 
       {/** Empty equipped weight */}

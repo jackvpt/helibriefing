@@ -24,12 +24,6 @@ export default class ConfigurationModel {
     /**  @type {string} */
     this.description = data.description
 
-    /** @type {string} */
-    this.weightUnit = data.weight.unit
-    
-    /** @type {number} */
-    this.weight = data.weight.value
-
     /** @type {Array} */
     this.elements =
       data.elements?.map((element) => new ConfigurationElementModel(element)) ||

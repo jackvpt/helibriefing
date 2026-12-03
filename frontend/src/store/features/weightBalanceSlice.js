@@ -28,20 +28,21 @@ const initialState = {
   /** @type {Aircraft | null} */
   aircraft: { weight: 0, moments: { longitudinal: 0, lateral: 0 } },
 
-  /** @type {number} */
-  configurationWeight: 0,
+  /** @type {Object} */
+  configuration: { weight: 0, moments: { longitudinal: 0, lateral: 0 } },
 
-  /** @type {number} */
-  emptyEquippedWeight: 0,
+  /** @type {Object} */
+  emptyEquipped: { weight: 0, moments: { longitudinal: 0, lateral: 0 } },
 
   /** @type {Array<Object>} Plain objects (see ConfigurationElementModel.toPayload). */
-  configurationElements: [],
+  configurationElements: {
+    elements: [],
+    weight: 0,
+    moments: { longitudinal: 0, lateral: 0 },
+  },
 
-  /** @type {number} */
-  configurationElementsWeight: 0,
-
-  /** @type {number} */
-  zeroFuelWeight: 0,
+  /** @type {Object} */
+  zeroFuel: { weight: 0, moments: { longitudinal: 0, lateral: 0 } },
 
   /** @type {Object} Fuel weights for takeoff and landing. */
   fuel: {
@@ -51,17 +52,11 @@ const initialState = {
     landingTotal: 0,
   },
 
-  /** @type {number} */
-  takeoffWeight: 0,
+  /** @type {Object} */
+  takeoff: { weight: 0, moments: { longitudinal: 0, lateral: 0 } },
 
-  /** @type {number} */
-  landingWeight: 0,
-
-  totalWeights: 0,
-  totalMoments: {
-    longitudinal: 0,
-    lateral: 0,
-  },
+  /** @type {Object} */
+  landing: { weight: 0, moments: { longitudinal: 0, lateral: 0 } },
 }
 
 /**
@@ -95,33 +90,38 @@ const weightBalanceSlice = createSlice({
 
     /** Resets the configuration elements to an empty array. */
     resetConfigurationElements: (state) => {
-      state.configurationElements = []
+      state.configurationElements = {
+        elements: [],
+        weight: 0,
+        moments: { longitudinal: 0, lateral: 0 },
+      }
       recomputeTotals(state)
     },
 
-    /** Set the configuration weight. */
-    setConfigurationWeight: (state, action) => {
-      state.configurationWeight = action.payload
+    /** Set the configuration weight and arm. */
+    setConfiguration: (state, action) => {
+      state.configuration.weight = action.payload.weight
+      state.configuration.moments = action.payload.moments
       recomputeTotals(state)
     },
 
     /** @param {Array<Object>} action.payload - Plain objects, not class instances. */
     setConfigurationElements: (state, action) => {
-      state.configurationElements = action.payload
+      state.configurationElements.elements = action.payload
       recomputeTotals(state)
     },
 
     /** @param {{ displayCode: string, weight: number|null }} action.payload */
     updateConfigurationElementWeight: (state, action) => {
       const { displayCode, weight } = action.payload
-      const element = state.configurationElements.find(
+      const element = state.configurationElements.elements.find(
         (el) => el.displayCode === displayCode,
       )
       if (element) {
         // Normalize null / invalid values to 0
         const w = Number(weight) || 0
         element.weight = w
-        element.moment = computeMoment(element.arm, w)
+        element.moments = computeMoment(element.arm, w)
       }
       recomputeTotals(state)
     },
@@ -170,33 +170,65 @@ const weightBalanceSlice = createSlice({
  * @param {Object} state - Immer draft of the slice.
  */
 const recomputeTotals = (state) => {
-  const { aircraft, configurationWeight, configurationElements } = state
+  const { aircraft, configuration, configurationElements } = state
+  // Aircraft
+  const aircraftWeight = aircraft?.weight ?? 0
 
-  state.emptyEquippedWeight = aircraft?.weight + configurationWeight
+  // Configuration
+  const configurationWeight = configuration?.weight?.value ?? 0
 
-  state.configurationElementsWeight = configurationElements.reduce(
+  // Empty equipped
+  state.emptyEquipped = {
+    weight: aircraftWeight + configurationWeight,
+    moments: {
+      longitudinal:
+        (aircraft?.moments?.longitudinal ?? 0) +
+        (configuration?.moments?.longitudinal ?? 0),
+      lateral:
+        (aircraft?.moments?.lateral ?? 0) +
+        (configuration?.moments?.lateral ?? 0),
+    },
+  }
+
+  // Configuration elements
+  state.configurationElements.weight = configurationElements.elements.reduce(
     (sum, element) => sum + (Number(element.weight) || 0),
     0,
   )
 
-  state.zeroFuelWeight =
-    state.emptyEquippedWeight + state.configurationElementsWeight
-
-  state.takeoffWeight = state.zeroFuelWeight + state.fuel.takeoffTotal
-  
-  state.landingWeight = state.zeroFuelWeight + state.fuel.landingTotal
-
-  state.totalMoments = configurationElements.reduce(
+  state.configurationElements.moments = configurationElements.elements.reduce(
     (sum, element) => ({
-      longitudinal: sum.longitudinal + (element.moment?.longitudinal || 0),
-      lateral: sum.lateral + (element.moment?.lateral || 0),
+      longitudinal: sum.longitudinal + (element.moments?.longitudinal || 0),
+      lateral: sum.lateral + (element.moments?.lateral || 0),
     }),
     {
-      // Start from the aircraft moment so it is counted only once
-      longitudinal: aircraft?.moment?.longitudinal || 0,
-      lateral: aircraft?.moment?.lateral || 0,
+      longitudinal: 0,
+      lateral: 0,
     },
   )
+
+  // Zero fuel
+  state.zeroFuel.weight =
+    state.emptyEquipped.weight +
+    state.configurationElements.elements.reduce(
+      (sum, element) => sum + (Number(element.weight) || 0),
+      0,
+    )
+
+  state.zeroFuel.moments = {
+    longitudinal:
+      state.emptyEquipped.moments.longitudinal +
+      state.configurationElements.moments.longitudinal,
+    lateral:
+      state.emptyEquipped.moments.lateral +
+      state.configurationElements.moments.lateral,
+  }
+
+  // Take-off
+  state.takeoff.weight = state.zeroFuel.weight + state.fuel.takeoffTotal
+
+  // Landing
+  state.landing.weight = state.zeroFuel.weight + state.fuel.landingTotal
 }
 
 // Export actions for dispatch
@@ -204,7 +236,7 @@ export const {
   resetAircraft,
   setAircraft,
   resetConfigurationElements,
-  setConfigurationWeight,
+  setConfiguration,
   setConfigurationElements,
   updateConfigurationElementWeight,
   setFuelGroups,

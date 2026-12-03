@@ -20,8 +20,12 @@ const getTicks = (min, max, count = 6) => {
   const step = (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * magnitude
   const decimals = Math.max(0, -Math.floor(Math.log10(step)))
   const ticks = []
-  for (let v = Math.ceil(min / step) * step; v <= max + 1e-9; v += step) {
-    ticks.push(Number(v.toFixed(decimals)))
+  for (
+    let value = Math.ceil(min / step) * step;
+    value <= max + 1e-9;
+    value += step
+  ) {
+    ticks.push(Number(value.toFixed(decimals)))
   }
   return ticks
 }
@@ -35,12 +39,12 @@ const getTicks = (min, max, count = 6) => {
  * @param {"longitudinal"|"lateral"} props.direction
  * @param {{weight:number, arm:number}} [props.cog] - CG to plot, same units as the envelope.
  */
-export default function EnvelopeDiagram({
+const EnvelopeDiagram = ({
   aircraftType,
   envelope,
   direction = "longitudinal",
   cog,
-}) {
+}) => {
   const clipId = useId().replace(/:/g, "")
   const diagram = envelope?.[direction]
   if (!diagram) return <p>No {direction} diagram for this envelope.</p>
@@ -176,3 +180,5 @@ export default function EnvelopeDiagram({
     </svg>
   )
 }
+
+export default EnvelopeDiagram

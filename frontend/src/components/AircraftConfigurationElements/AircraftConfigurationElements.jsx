@@ -15,7 +15,7 @@ const AircraftConfigurationElements = () => {
 
   // Data from Redux store
   const configurationElements = useSelector(
-    (state) => state.weightBalance.configurationElements,
+    (state) => state.weightBalance.configurationElements.elements,
   )
 
   // Local functions
