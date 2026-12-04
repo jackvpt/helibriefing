@@ -13,7 +13,7 @@
   &--frame {
     fill: $primary-color-5;
     stroke: currentColor;
-    cursor:crosshair;
+    cursor: crosshair;
   }
 
   &--tick {
@@ -32,15 +32,33 @@
     stroke-width: 2;
   }
 
-  &--cog {
-    stroke-width: 2.5;
+  &--points {
+    stroke-width: 5;
   }
 
-  &--cog--ok {
+  &--segment {
+  transition: d 0.4s ease-out;
+  }
+
+  &--takeoffPoint {
+    fill: black;
+    transform: translate(var(--x), var(--y));
+    transition: transform 0.4s ease-out;
+  }
+
+  &--landingPoint {
+    fill: white;
+    stroke: black;
+    stroke-width: 2;
+    transform: translate(var(--x), var(--y));
+    transition: transform 0.4s ease-out;
+  }
+
+  .pointIsIn {
     stroke: green;
   }
 
-  &--cog--out {
+  .pointIsOut {
     stroke: red;
   }
 }

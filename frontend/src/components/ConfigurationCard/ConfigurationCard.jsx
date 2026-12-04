@@ -17,19 +17,19 @@ import { useGetAllAircrafts } from "../../hooks/useAircrafts"
 
 const ConfigurationCard = ({ configuration }) => {
   // Hooks
-  const {data: aircrafts} = useGetAllAircrafts()
+  const { data: aircrafts } = useGetAllAircrafts()
   const dispatch = useDispatch()
 
   const selectedAircraft = useSelector(
     (state) => state.settings.selectedAircraft.registration,
   )
-  const aircraft = aircrafts?.find((aircraft) => aircraft.registration === selectedAircraft)
+  const aircraft = aircrafts?.find(
+    (aircraft) => aircraft.registration === selectedAircraft,
+  )
 
   const selectedConfiguration = useSelector(
     (state) => state.settings.selectedAircraft.configuration,
   )
-
-
 
   const isActive =
     selectedConfiguration && selectedConfiguration === configuration.name
@@ -38,9 +38,9 @@ const ConfigurationCard = ({ configuration }) => {
 
   // Local functions
   const handleClick = () => {
-      const configurationDetails = aircraft?.acceptedConfigurations?.find(
-    (config) => config.name === configuration.name,
-  )
+    const configurationDetails = aircraft?.acceptedConfigurations?.find(
+      (config) => config.name === configuration.name,
+    )
     dispatch(setSelectedAircraftConfiguration(configuration.name))
     dispatch(
       setConfiguration({

@@ -92,8 +92,14 @@ const fuelMomentRowSchema = mongoose.Schema(
     volumeL: { type: Number, required: true },
     volumeUsGal: { type: Number, required: true },
     mass: { type: Number, required: true }, // in the aircraft type weightUnit
-    arm: { type: Number, required: true }, // in the fuel table distanceUnit
-    moment: { type: Number, required: true }, // mass × arm
+    arm: {
+      longitudinal: { type: Number, required: true },
+      lateral: { type: Number, required: true },
+    }, // in the fuel table distanceUnit
+    moment: {
+      longitudinal: { type: Number, required: true },
+      lateral: { type: Number, required: true },
+    }, // mass × arm
   },
   { _id: false },
 )

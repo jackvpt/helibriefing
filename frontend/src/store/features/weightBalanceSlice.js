@@ -130,6 +130,8 @@ const weightBalanceSlice = createSlice({
     setFuelGroups: (state, action) => {
       const fuelGroups = action.payload
 
+  
+
       state.fuel.takeoffGroups = fuelGroups.map((group) => ({
         abbreviatedName: group.abbreviatedName,
         value: 0,

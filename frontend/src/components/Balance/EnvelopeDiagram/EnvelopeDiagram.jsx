@@ -1,13 +1,17 @@
 // Styles
 import "./EnvelopeDiagram.scss"
 
+// React
 import { useId } from "react"
+
+// Models
 import { isPointInPolygon } from "../../../models/AircraftTypeModel"
 
 const WIDTH = 640
 const HEIGHT = 420
 const MARGIN = { top: 20, right: 24, bottom: 56, left: 72 }
-const CROSS_SIZE = 6
+const TAKEOFF_POINT_SIZE = 6
+const LANDING_POINT_SIZE = 4
 
 const UNIT_LABELS = { millimeters: "mm", centimeters: "cm", meters: "m" }
 
@@ -37,13 +41,14 @@ const getTicks = (min, max, count = 6) => {
  * @param {import("../models/AircraftTypeModel").default} props.aircraftType
  * @param {Object} props.envelope - An envelope of the aircraft type (see getEnvelope).
  * @param {"longitudinal"|"lateral"} props.direction
- * @param {{weight:number, arm:number}} [props.cog] - CG to plot, same units as the envelope.
  */
 const EnvelopeDiagram = ({
   aircraftType,
   envelope,
   direction = "longitudinal",
-  cog,
+  takeoffCog = null,
+  points = [],
+  landingCog = null,
 }) => {
   const clipId = useId().replace(/:/g, "")
   const diagram = envelope?.[direction]
@@ -67,7 +72,18 @@ const EnvelopeDiagram = ({
       .map((p, i) => `${i === 0 ? "M" : "L"}${x(p.arm)},${y(p.weight)}`)
       .join(" ") + " Z"
 
-  const isWithinEnvelope = cog ? isPointInPolygon(cog, diagram.points) : null
+  const checkedPoints = points.map((point) => ({
+    ...point,
+    isWithin: isPointInPolygon(point, diagram.points),
+  }))
+
+  const segments = checkedPoints.slice(1).map((p, i) => ({
+    from: checkedPoints[i],
+    to: p,
+    isWithin: checkedPoints[i].isWithin && p.isWithin,
+  }))
+
+  const statusClass = (isWithin) => (isWithin ? "pointIsIn" : "pointIsOut")
 
   return (
     <svg
@@ -95,6 +111,11 @@ const EnvelopeDiagram = ({
         width={plotWidth}
         height={plotHeight}
       />
+
+      {/* Envelope (clipped to the plot area) */}
+      <g clipPath={`url(#${clipId})`}>
+        <path className="container__envelopeDiagram--envelope" d={path} />
+      </g>
 
       {/* Grid + ticks */}
       {getTicks(xMinimum, xMaximum).map((v) => (
@@ -136,28 +157,44 @@ const EnvelopeDiagram = ({
         </g>
       ))}
 
-      {/* Envelope (clipped to the plot area) */}
-      <g clipPath={`url(#${clipId})`}>
-        <path className="container__envelopeDiagram--envelope" d={path} />
-      </g>
+      {/* Points (not clipped, so an out-of-limits point stays visible) */}
+      {checkedPoints.length > 0 && (
+        <g className="container__envelopeDiagram--points">
+          {segments.map((segment, index) => (
+            <path
+              key={`segment${index}`}
+              className={`container__envelopeDiagram--segment ${statusClass(segment.isWithin)}`}
+              style={{
+                d: `path("M ${x(segment.from.arm)} ${y(segment.from.weight)} L ${x(segment.to.arm)} ${y(segment.to.weight)}")`,
+              }}
+            />
+          ))}
 
-      {/* CG (not clipped, so an out-of-limits CG stays visible) */}
-      {cog && (
-        <g
-          className={`container__envelopeDiagram--cog ${isWithinEnvelope ? "container__envelopeDiagram--cog--ok" : "container__envelopeDiagram--cog--out"}`}
-        >
-          <line
-            x1={x(cog.arm) - CROSS_SIZE}
-            x2={x(cog.arm) + CROSS_SIZE}
-            y1={y(cog.weight) - CROSS_SIZE}
-            y2={y(cog.weight) + CROSS_SIZE}
-          />
-          <line
-            x1={x(cog.arm) - CROSS_SIZE}
-            x2={x(cog.arm) + CROSS_SIZE}
-            y1={y(cog.weight) + CROSS_SIZE}
-            y2={y(cog.weight) - CROSS_SIZE}
-          />
+          {/* Take off point */}
+          {takeoffCog && (
+            <g
+              className="container__envelopeDiagram--takeoffPoint"
+              style={{
+                "--x": `${x(takeoffCog.arm)}px`,
+                "--y": `${y(takeoffCog.weight)}px`,
+              }}
+            >
+              <circle r={TAKEOFF_POINT_SIZE} />
+            </g>
+          )}
+
+          {/* Landing point */}
+          {landingCog && (
+            <g
+              className="container__envelopeDiagram--landingPoint"
+              style={{
+                "--x": `${x(landingCog.arm)}px`,
+                "--y": `${y(landingCog.weight)}px`,
+              }}
+            >
+              <circle r={LANDING_POINT_SIZE} />
+            </g>
+          )}
         </g>
       )}
 
