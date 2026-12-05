@@ -84,8 +84,6 @@ const WeightBalancePage = () => {
     }
   })
 
-  console.log("groups", groups)
-
   const pushPoint = () => {
     let weight = zeroFuelWeight
     let longitudinal = zeroFuelMoments.longitudinal
@@ -126,8 +124,6 @@ const WeightBalancePage = () => {
   landingCog.weight =
     zeroFuelWeight +
     landingFuelGroups.reduce((sum, group) => sum + group.value, 0)
-
-  console.log("landing cog", landingCog)
 
   return (
     <section className="container__weightBalancePage">
