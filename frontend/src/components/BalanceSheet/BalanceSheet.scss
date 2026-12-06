@@ -1,0 +1,10 @@
+@use "../../styles/utils" as *;
+
+.container__balanceSheet {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap:0.5rem;
+
+ 
+}

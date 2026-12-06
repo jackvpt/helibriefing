@@ -46,7 +46,7 @@ export default class ConfigurationElementModel {
    * Moment computed from the arms and the weight.
    * Recalculated on every access, so it always matches the current values.
    * @returns {Moment}
-   */ get moment() {
+   */ get moments() {
     return {
       longitudinal: (this.arm?.x || 0) * this.weight,
       lateral: (this.arm?.y || 0) * this.weight,
@@ -63,7 +63,7 @@ export default class ConfigurationElementModel {
    *   orientation: number | undefined,
    *   arm: Arm | undefined,
    *   weight: number,
-   *   moment: Moment
+   *   moments: Moment
    * }}
    */
   toPayload() {
@@ -75,7 +75,7 @@ export default class ConfigurationElementModel {
       orientation: this.orientation,
       arm: this.arm,
       weight: this.weight,
-      moment: this.moment,
+      moments: this.moments,
     }
   }
 }

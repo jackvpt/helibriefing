@@ -14,6 +14,7 @@ import AircraftConfigurationElements from "../../components/AircraftConfiguratio
 import AircraftFuel from "../../components/AircraftFuel/AircraftFuel"
 import WeightsReport from "../../components/WeightsReport/WeightsReport"
 import EnvelopeDiagram from "../../components/Balance/EnvelopeDiagram/EnvelopeDiagram"
+import BalanceSheet from "../../components/BalanceSheet/BalanceSheet"
 
 // Utils
 import { interpolateMoment } from "../../utils/calculations"
@@ -169,6 +170,7 @@ const WeightBalancePage = () => {
             }}
           />
         </div>
+        <BalanceSheet />
       </div>
     </section>
   )

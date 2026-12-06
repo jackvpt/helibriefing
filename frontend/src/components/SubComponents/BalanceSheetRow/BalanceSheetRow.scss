@@ -1,0 +1,51 @@
+@use "../../../styles/utils" as *;
+
+.container__balanceSheetRow {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+
+  * {
+    font-size: 0.8rem;
+    color: $text-color-2;
+  }
+
+  &--item {
+    width: 5rem;
+  }
+  &--weight {
+    width: 4rem;
+    text-align: center;
+  }
+  &--armLongitudinal {
+    width: 4rem;
+    text-align: center;
+  }
+  &--momentLongitudinal {
+    width: 6rem;
+    text-align: center;
+  }
+  &--armLateral {
+    width: 4rem;
+    text-align: center;
+  }
+  &--momentLateral {
+    width: 6rem;
+    text-align: center;
+  }
+}
+
+.row--header {
+  text-align: center;
+  text-transform: uppercase;
+  font-weight: bold;
+  border-bottom: 2px solid $text-color-2;
+}
+
+.row--total {
+  text-transform: uppercase;
+  font-weight: bold;
+  border-top: 2px solid $text-color-2;
+}
