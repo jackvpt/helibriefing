@@ -2,6 +2,7 @@
 import "./AircraftConfiguration.scss"
 
 // React
+import { useState } from "react"
 import { useDispatch, useSelector } from "react-redux"
 
 // Store
@@ -14,17 +15,19 @@ import SeatPilot from "../../assets/images/seat_pilot.svg?react"
 import Cargo from "../../assets/images/cargo.svg?react"
 import Skid from "../../assets/images/skid.svg?react"
 import Weight from "../../assets/images/weight.svg?react"
+import Hoist from "../../assets/images/hoist.svg?react"
 
 // Components
 import WeightInput from "../SubComponents/WeightInput/WeightInput"
 
 // Constants
-const SEAT_COMPONENTS = {
-  seat_pilot: SeatPilot,
-  seat_pax: SeatPax,
-  cargo: Cargo,
-  skid: Skid,
-  weight: Weight,
+const OBJECT_COMPONENTS = {
+  seat_pilot: { icon: SeatPilot, size: 550 },
+  seat_pax: { icon: SeatPax, size: 500 },
+  cargo: { icon: Cargo, size: 400 },
+  skid: { icon: Skid, size: 400 },
+  weight: { icon: Weight, size: 400 },
+  hoist: { icon: Hoist, size: 400 },
 }
 
 const fixedWeight = [35, 85, 90, 104]
@@ -32,6 +35,9 @@ const fixedWeight = [35, 85, 90, 104]
 const AircraftConfiguration = ({ configuration }) => {
   // Redux store
   const dispatch = useDispatch()
+
+  // Local state
+  const [imageRatio, setImageRatio] = useState(1)
 
   // Data from Redux store
   const customWeight = useSelector(
@@ -50,14 +56,13 @@ const AircraftConfiguration = ({ configuration }) => {
   const MM_RIGHT = configuration.noSeatImage?.max_lateral ?? 0
   const SPAN_LONGITUDINAL = MM_REAR - MM_NOSE
   const SPAN_LATERAL = Math.abs(MM_LEFT - MM_RIGHT)
-  const SEAT_WIDTH = 500
-  const SEAT_HEIGHT = 500
-  const SEAT_SCALE_X = SEAT_WIDTH / SPAN_LONGITUDINAL
-  const SEAT_SCALE_Y = SEAT_HEIGHT / SPAN_LATERAL
+
+  const OBJECT_SCALE_X = (size) => size / SPAN_LATERAL
+  const OBJECT_SCALE_Y = (size) => size / SPAN_LONGITUDINAL
 
   const toPercent = ({ longitudinal, lateral }) => ({
-    left: ((longitudinal - MM_NOSE) / SPAN_LONGITUDINAL) * 100,
-    top: ((MM_RIGHT - lateral) / SPAN_LATERAL) * 100,
+    top: ((longitudinal - MM_NOSE) / SPAN_LONGITUDINAL) * 100,
+    left: 100 - ((MM_RIGHT - lateral) / SPAN_LATERAL) * 100,
   })
 
   // Local functions
@@ -66,6 +71,7 @@ const AircraftConfiguration = ({ configuration }) => {
   )
 
   const handleSeatClick = (element) => () => {
+    console.log(element)
     const currentWeight = weightByCode[element.displayCode] ?? 0
     const newWeight = currentWeight === customWeight ? 0 : customWeight
 
@@ -80,61 +86,114 @@ const AircraftConfiguration = ({ configuration }) => {
   return (
     <>
       <div className="container__aircraftConfiguration">
-        <div className="container__aircraftConfiguration--image">
+        <div
+          className="container__aircraftConfiguration--image"
+          style={{ aspectRatio: `${1 / imageRatio}` }}
+        >
           <img
             className="container__aircraftConfiguration--image--aircraft"
             src={noSeatImage}
             alt={`Picture of ${configuration.name}`}
+            onLoad={(e) =>
+              setImageRatio(
+                e.currentTarget.naturalWidth / e.currentTarget.naturalHeight,
+              )
+            }
             onError={(e) => {
               e.currentTarget.onerror = null
               e.currentTarget.src = "/default-avatar.png"
             }}
+            style={{
+              position: "absolute",
+              top: "50%",
+              left: "50%",
+              width: `${imageRatio * 100}%`,
+              height: `${100 / imageRatio}%`,
+              transform: "translate(-50%, -50%) rotate(90deg)",
+            }}
           />
 
-          {/** Seats */}
+          {/** Objects */}
           {configuration.elements.map((element) => {
-            const { left, top } = toPercent(element.arm)
-            const Seat = SEAT_COMPONENTS[element.elementType] ?? SeatPax
+            const { longitudinal, lateral } = element.arm
+            const displayOffset = element.displayOffset ?? {
+              longitudinal: 0,
+              lateral: 0,
+            }
+            const offsetLongitudinal = longitudinal + displayOffset.longitudinal
+            const offsetLateral = lateral + displayOffset.lateral
+
+            const { left, top } = toPercent({
+              longitudinal,
+              lateral,
+            })
+
+            const { left: offsetLeft, top: offsetTop } = toPercent({
+              longitudinal: offsetLongitudinal,
+              lateral: offsetLateral,
+            })
+
+            const Component =
+              OBJECT_COMPONENTS[element.elementType].icon ?? SeatPax
+            const size = OBJECT_COMPONENTS[element.elementType].size ?? 500
             const isOccupied = (weightByCode[element.displayCode] ?? 0) > 0
-
             return (
-              <div
-                className="container__aircraftConfiguration--image--element"
-                key={element.id}
-                style={{
-                  left: `${left - (SEAT_SCALE_X * 100) / 2}%`,
-                  top: `${top - (SEAT_SCALE_Y * 100) / 2}%`,
-                  width: `${SEAT_SCALE_X * 100}%`,
-                  height: `${SEAT_SCALE_Y * 100}%`,
-                }}
-              >
-                <div
-                  className={`container__aircraftConfiguration--image--element--text ${isOccupied ? "text--occupied" : ""}`}
-                  onClick={handleSeatClick(element)}
-                >
-                  {element.displayCode}
+              <>
+                <div className="container__aircraftConfiguration--image--offsetLine">
+                  <svg
+                    width="100%"
+                    height="100%"
+                    style={{ overflow: "visible" }}
+                  >
+                    <line
+                      x1={`${left}%`}
+                      y1={`${top}%`}
+                      x2={`${offsetLeft}%`}
+                      y2={`${offsetTop}%`}
+                      stroke="currentColor"
+                      strokeWidth="2"
+                    />
+                    <circle cx={`${left}%`} cy={`${top}%`} r="4" fill="black" />
+                  </svg>
                 </div>
-
                 <div
-                  className="container__aircraftConfiguration--image--element--weight"
-                  onClick={handleSeatClick(element)}
-                >
-                  {weightByCode[element.displayCode] > 0
-                    ? weightByCode[element.displayCode]
-                    : ""}
-                </div>
-
-                <Seat
-                  className={`container__aircraftConfiguration--image--element--seat ${isOccupied ? "seat--occupied" : ""}`}
-                  role="img"
-                  aria-label={`Siège ${element.displayCode}`}
-                  onClick={handleSeatClick(element)}
+                  className="container__aircraftConfiguration--image--element"
+                  key={element.id}
                   style={{
-                    transform: `rotate(${element.orientation ?? 0}deg)`,
-                    transformOrigin: "center",
+                    left: `${offsetLeft - (OBJECT_SCALE_X(size) * 100) / 2}%`,
+                    top: `${offsetTop - (OBJECT_SCALE_Y(size) * 100) / 2}%`,
+                    width: `${OBJECT_SCALE_X(size) * 100}%`,
+                    height: `${OBJECT_SCALE_Y(size) * 100}%`,
                   }}
-                />
-              </div>
+                >
+                  <div
+                    className={`container__aircraftConfiguration--image--element--text ${isOccupied ? "text--occupied" : ""}`}
+                    onClick={handleSeatClick(element)}
+                  >
+                    {element.displayCode}
+                  </div>
+
+                  <div
+                    className="container__aircraftConfiguration--image--element--weight"
+                    onClick={handleSeatClick(element)}
+                  >
+                    {weightByCode[element.displayCode] > 0
+                      ? weightByCode[element.displayCode]
+                      : ""}
+                  </div>
+
+                  <Component
+                    className={`container__aircraftConfiguration--image--element--component ${isOccupied ? "component--occupied" : ""}`}
+                    role="img"
+                    aria-label={`Siège ${element.displayCode}`}
+                    onClick={handleSeatClick(element)}
+                    style={{
+                      transform: `rotate(${element.orientation ?? 0}deg)`,
+                      transformOrigin: "center",
+                    }}
+                  />
+                </div>
+              </>
             )
           })}
         </div>
@@ -159,8 +218,9 @@ const AircraftConfiguration = ({ configuration }) => {
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => dispatch(setCustomWeight(weight))}
               >
-              {weight}
-            </button>))}
+                {weight}
+              </button>
+            ))}
           </div>
         </div>
       </div>

@@ -77,11 +77,18 @@ const EnvelopeDiagram = ({
     isWithin: isPointInPolygon(point, diagram.points),
   }))
 
-  const segments = checkedPoints.slice(1).map((p, i) => ({
-    from: checkedPoints[i],
-    to: p,
-    isWithin: checkedPoints[i].isWithin && p.isWithin,
+  const segments = checkedPoints.slice(1).map((point, index) => ({
+    from: checkedPoints[index],
+    to: point,
+    isWithin: checkedPoints[index].isWithin && point.isWithin,
   }))
+
+  const isOutOfLimits = () =>{
+    if (segments.some((segment) => !segment.isWithin)) {
+      return true
+    }
+    return false
+  }
 
   const statusClass = (isWithin) => (isWithin ? "pointIsIn" : "pointIsOut")
 
@@ -105,7 +112,7 @@ const EnvelopeDiagram = ({
 
       {/* Frame */}
       <rect
-        className="container__envelopeDiagram--frame"
+        className={`container__envelopeDiagram--frame ${isOutOfLimits() ? "frame--outOfLimits" : ""}`}
         x={MARGIN.left}
         y={MARGIN.top}
         width={plotWidth}

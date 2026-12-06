@@ -35,6 +35,9 @@ export default class ConfigurationElementModel {
     /** @type {{x: number, y: number}} */
     this.arm = data.arm
 
+    /** @Type {Object} */
+    this.displayOffset = data.displayOffset
+
     /** @type {number} */
     this.weight = data.weight || 0
   }

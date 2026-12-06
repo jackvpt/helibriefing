@@ -107,7 +107,13 @@ const WeightBalancePage = () => {
     pushPoint() // Include point with 0 fuel
   }
 
-  let landingCog = { weight: 0, moment: { longitudinal: zeroFuelMoments.longitudinal, lateral: zeroFuelMoments.lateral } }
+  let landingCog = {
+    weight: 0,
+    moment: {
+      longitudinal: zeroFuelMoments.longitudinal,
+      lateral: zeroFuelMoments.lateral,
+    },
+  }
   for (const group of landingFuelGroups) {
     const fuelGroup = groups.find(
       (g) => g.abbreviatedName === group.abbreviatedName,
@@ -127,36 +133,43 @@ const WeightBalancePage = () => {
 
   return (
     <section className="container__weightBalancePage">
-      <AircraftConfiguration configuration={selectedConfiguration} />
-      <AircraftConfigurationElements />
-      <AircraftFuel aircraftType={selectedAircraft?.aircraftType} />
-      <WeightsReport />
+      <div className="container__weightBalancePage--configurationAndEnvelopes">
+        <div className="container__weightBalancePage--configurationAndEnvelopes--configurationAndFuel">
+          <AircraftConfigurationElements />
+          <AircraftFuel aircraftType={selectedAircraft?.aircraftType} />
+          <WeightsReport />
+        </div>
+        <div className="container__weightBalancePage--configurationAndEnvelopes--configuration">
+          <AircraftConfiguration configuration={selectedConfiguration} />
+        </div>
+        {/** Longitudinal Envelope */}
+        <div className="container__weightBalancePage--configurationAndEnvelopes--envelopes">
+          <EnvelopeDiagram
+            aircraftType={aircraftType}
+            envelope={envelope}
+            direction="longitudinal"
+            takeoffCog={cogLongitudinalPoints[0]}
+            points={cogLongitudinalPoints}
+            landingCog={{
+              arm: landingCog.moment.longitudinal / landingCog.weight,
+              weight: landingCog.weight,
+            }}
+          />
 
-      {/** Longitudinal Envelope */}
-      <EnvelopeDiagram
-        aircraftType={aircraftType}
-        envelope={envelope}
-        direction="longitudinal"
-        takeoffCog={cogLongitudinalPoints[0]}
-        points={cogLongitudinalPoints}
-        landingCog={{
-          arm: landingCog.moment.longitudinal / landingCog.weight,
-          weight: landingCog.weight,
-        }}
-      />
-
-      {/** Lateral Envelope */}
-      <EnvelopeDiagram
-        aircraftType={aircraftType}
-        envelope={envelope}
-        direction="lateral"
-        takeoffCog={cogLateralPoints[0]}
-        points={cogLateralPoints}
-        landingCog={{
-          arm: landingCog.moment.lateral / landingCog.weight,
-          weight: landingCog.weight,
-        }}
-      />
+          {/** Lateral Envelope */}
+          <EnvelopeDiagram
+            aircraftType={aircraftType}
+            envelope={envelope}
+            direction="lateral"
+            takeoffCog={cogLateralPoints[0]}
+            points={cogLateralPoints}
+            landingCog={{
+              arm: landingCog.moment.lateral / landingCog.weight,
+              weight: landingCog.weight,
+            }}
+          />
+        </div>
+      </div>
     </section>
   )
 }

@@ -43,6 +43,10 @@ const configurationSchema = mongoose.Schema(
           longitudinal: { type: Number, required: true },
           lateral: { type: Number, required: false },
         },
+        displayOffset: {
+          longitudinal: { type: Number, default: 0 },
+          lateral: { type: Number, default: 0 },
+        },
       },
     ],
     avatarUrl: { type: String, default: null },

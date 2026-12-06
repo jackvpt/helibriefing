@@ -3,7 +3,8 @@
 .container__envelopeDiagram {
   width: 100%;
   max-width: 640px;
-  height: auto;
+  max-height: 300px;
+  height: 100%;
   color: $text-color-2;
 
   &--grid {
@@ -12,24 +13,29 @@
 
   &--frame {
     fill: $primary-color-5;
-    stroke: currentColor;
     cursor: crosshair;
   }
 
+  .frame--outOfLimits {
+    stroke: red;
+    stroke-width: 4;
+  }
+
   &--tick {
-    fill: currentColor;
-    font-size: 11px;
+    fill: $text-color-2;
+    font-size: 12px;
   }
 
   &--axisLabel {
     fill: currentColor;
-    font-size: 12px;
+    font-size: 14px;
   }
 
   &--envelope {
     fill: $primary-color-4;
     stroke: $text-color-2;
     stroke-width: 2;
+    cursor: crosshair;
   }
 
   &--points {
@@ -37,7 +43,7 @@
   }
 
   &--segment {
-  transition: d 0.4s ease-out;
+    transition: d 0.4s ease-out;
   }
 
   &--takeoffPoint {

@@ -1,8 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 102.5 92.38" stroke="#20252b" stroke-width="2.5" stroke-linejoin="round">
-  <path fill="currentColor" d="M89.67,1.85c5.05,0,7.58,2.95,7.58,8.84v70.74c0,5.89-2.53,8.84-7.58,8.84H12.62c-7.58,0-11.37-4.21-11.37-12.63V14.48C1.25,6.06,5.04,1.85,12.62,1.85h77.05Z"/>
-  <g fill="#231f20">
-    <rect x="80.96" y="10.84" width="20.29" height="70.44" rx="6"/>
-    <rect x="36.17" y="49.6" width="7.07" height="70.44" rx="3.54" transform="translate(-45.11 124.53) rotate(-90)"/>
-    <rect x="36.17" y="-29.83" width="7.07" height="70.44" rx="3.54" transform="translate(34.32 45.1) rotate(-90)"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 93.63 106.08" fill="none" stroke="#20252b" stroke-width="2.5" stroke-linejoin="round">
+  <path
+    fill="currentColor"
+    d="M90.98 91.29c0 5.05-2.95 7.58-8.84 7.58H11.4c-5.89 0-8.84-2.53-8.84-7.58V14.24C2.56 6.66 6.77 2.87 15.19 2.87h63.16c8.42 0 12.63 3.79 12.63 11.37v77.05Z"
+  />
+  <rect fill="#231f20" x="11.54" y="82.58" width="70.44" height="20.29" rx="6" />
+  <rect fill="#231f20" x="4.47" y="6.11" width="7.06" height="70.44" rx="3.53" />
+  <rect fill="#231f20" x="83.9" y="6.11" width="7.06" height="70.44" rx="3.53" />
 </svg>
