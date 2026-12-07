@@ -2,11 +2,11 @@
 import "./BalanceSequence.scss"
 
 // React
-import { useState } from "react"
+import { useMemo, useState } from "react"
+import { useSelector } from "react-redux"
 
 // FontAwesome
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
-
 import {
   faPersonCircleMinus,
   faPersonCirclePlus,
@@ -16,151 +16,174 @@ import {
 // Components
 import WeightInput from "../SubComponents/WeightInput/WeightInput"
 
-// Local data
+// Special location used for people who are outside the helicopter
+const OUT = "out"
+
+// Local data (source of truth)
+// Each step describes a chain of positions: origin -> destinations[0] -> destinations[1]...
 const sequenceSteps = [
-  {
-    origin: "Seat 2 RF",
-    destinations: ["HHO on skid"],
-  },
-  {
-    origin: "Seat 4.5",
-    destinations: ["Hoist", "out"],
-  },
-  {
-    origin: "Seat 5",
-    destinations: ["Hoist", "out"],
-  },
-
-  {
-    origin: "Cargo 4",
-    destinations: ["Hoist", "out"],
-  },
-
-  {
-    origin: "Cargo Aft",
-    destinations: ["Hoist", "out"],
-  },
-  {
-    origin: "Cargo 4.5",
-    destinations: ["Hoist", "out"],
-  },
-
-  {
-    origin: "Seat 3 RF",
-    destinations: ["Hoist", "out"],
-  },
-
-  {
-    origin: "out",
-    destinations: ["Hoist", "Seat 3 RF"],
-  },
-
-  {
-    origin: "out",
-    destinations: ["Hoist", "Cargo 4.5"],
-  },
-
-  {
-    origin: "out",
-    destinations: ["Hoist", "Cargo Aft"],
-  },
-
-  {
-    origin: "out",
-    destinations: ["Hoist", "Cargo 4"],
-  },
-
-  {
-    origin: "out",
-    destinations: ["Hoist", "Seat 5 OVH"],
-  },
-
-  {
-    origin: "out",
-    destinations: ["Hoist", "Seat 4.5"],
-  },
+  { origin: "Seat 2 RF", destinations: ["HHO on skid"] },
+  { origin: "Seat 4.5 OVH", destinations: ["Hoist", OUT] },
+  { origin: "Seat 5 OVH", destinations: ["Hoist", OUT] },
+  { origin: "Cargo 4", destinations: ["Hoist", OUT] },
+  { origin: "Cargo Aft", destinations: ["Hoist", OUT] },
+  { origin: "Cargo 4.5 OVH", destinations: ["Hoist", OUT] },
+  { origin: "Seat 3 RF", destinations: ["Hoist", OUT] },
+  { origin: OUT, destinations: ["Hoist", "Seat 3 RF"] },
+  { origin: OUT, destinations: ["Hoist", "Cargo 4.5 OVH"] },
+  { origin: OUT, destinations: ["Hoist", "Cargo Aft"] },
+  { origin: OUT, destinations: ["Hoist", "Cargo 4"] },
+  { origin: OUT, destinations: ["Hoist", "Seat 5 OVH"] },
+  { origin: OUT, destinations: ["Hoist", "Seat 4.5 OVH"] },
   { origin: "HHO on skid", destinations: ["Seat 2 RF"] },
 ]
 
+// Flat list of elementary moves, one move = one change of position.
+// Example: { origin: "Seat 4.5", destinations: ["Hoist", "out"] }
+// becomes { from: "Seat 4.5", to: "Hoist" } then { from: "Hoist", to: "out" }.
+// `stepIndex` keeps the link with the original step.
+const sequenceMoves = sequenceSteps.flatMap((step, stepIndex) => {
+  const chain = [step.origin, ...step.destinations]
+  return chain
+    .slice(0, -1)
+    .map((from, i) => ({ stepIndex, from, to: chain[i + 1] }))
+})
+
+// Return a copy of the element with a new weight and recomputed moments
+const withWeight = (el, weight) => ({
+  ...el,
+  weight,
+  moments: {
+    longitudinal: (el.arm?.longitudinal ?? 0) * weight,
+    lateral: (el.arm?.lateral ?? 0) * weight,
+  },
+})
+
+// Apply ONE move on a copy of the elements (no mutation).
+// People who are "out" are stacked (LIFO): the last one out is the first one back in.
+const applyMove = (elements, outStack, { from, to }) => {
+  // Weight carried by this move
+  const weight =
+    from === OUT
+      ? (outStack.at(-1) ?? 0)
+      : (elements.find((el) => el.name === from)?.weight ?? 0)
+
+  // Update the stack of people who are outside
+  let nextOutStack = from === OUT ? outStack.slice(0, -1) : outStack
+  if (to === OUT) nextOutStack = [...nextOutStack, weight]
+
+  // The origin is emptied, the destination receives the weight
+  let nextElements = elements.map((el) => {
+    if (el.name === from) return withWeight(el, 0)
+    if (el.name === to) return withWeight(el, weight)
+    return el
+  })
+
+  // "Hoist", "HHO on skid"... may not exist in the configuration: create a virtual element
+  if (to !== OUT && !elements.some((el) => el.name === to)) {
+    nextElements = [
+      ...nextElements,
+      {
+        name: to,
+        weight,
+        virtual: true,
+        arm: { longitudinal: 0, lateral: 0 },
+        moments: { longitudinal: 0, lateral: 0 },
+      },
+    ]
+  }
+
+  return { elements: nextElements, outStack: nextOutStack, weight }
+}
+
 const BalanceSequence = () => {
+  // Store
+  const configurationElements = useSelector(
+    (state) => state.weightBalance.configurationElements.elements,
+  )
+
   // Local state
   const [startFuel, setStartFuel] = useState(50)
   const [hoistFuel, setHoistFuel] = useState(40)
 
+  // Flat list of moves: { stepIndex, from, to, weight, elements }
+  // `elements` is the state of all the elements AFTER this move.
+  // Each state starts from the result of the previous one.
+  const moves = useMemo(() => {
+    let elements = configurationElements
+    let outStack = []
+
+    return sequenceMoves.map((move) => {
+      const result = applyMove(elements, outStack, move)
+      elements = result.elements
+      outStack = result.outStack
+      return { ...move, weight: result.weight, elements: result.elements }
+    })
+  }, [configurationElements])
+
+  console.log(moves)
+
   return (
     <div className="container__balanceSequence">
+      {/* Fuel burnt before the hoisting sequence */}
       <div className="container__balanceSequence--fuel">
         <div className="container__balanceSequence--fuel--label">
           Fuel burnt during cruise
         </div>
         <WeightInput
           value={startFuel}
-          onChange={(value) => setStartFuel(value)}
+          onChange={setStartFuel}
           step={10}
           trash={false}
         />
       </div>
 
       {sequenceSteps.map((step, index) => {
-        const iconA = () => {
-          if (step.origin === "out") {
-            return faPersonCirclePlus
-          }
-          return step.destinations && step.destinations[0]
-            ? faPersonWalkingArrowRight
-            : faPersonCircleMinus
-        }
+        const iconA =
+          step.origin === OUT ? faPersonCirclePlus : faPersonWalkingArrowRight
 
-        const iconB = () => {
-          if (step.destinations[1] === "out") {
-            return faPersonCircleMinus
-          }
-          if (step.destinations[1]) {
-            return faPersonWalkingArrowRight
-          }
-          return null
-        }
-
-        const iconC = () => {
-          if (step.destinations[1] === "out") {
-            return null
-          }
-        }
+        const second = step.destinations[1]
+        let iconB = null
+        if (second === OUT) iconB = faPersonCircleMinus
+        else if (second) iconB = faPersonWalkingArrowRight
 
         return (
           <div key={index} className="container__balanceSequence--step">
             <span className="container__balanceSequence--step--origin">
-              {step.origin !== "out" ? step.origin : ""}
+              {step.origin !== OUT ? step.origin : ""}
             </span>
+
             <FontAwesomeIcon
               className="container__balanceSequence--step--icon"
-              icon={iconA()}
+              icon={iconA}
             />
+
             <span className="container__balanceSequence--step--destinationA">
               {step.destinations[0] || ""}
             </span>
-            <FontAwesomeIcon
-              className="container__balanceSequence--step--icon"
-              icon={iconB()}
-            />
-            <span className="container__balanceSequence--step--destination">
-              {step.destinations[1] !== "out" ? step.destinations[1] : ""}
+
+            {iconB && (
+              <FontAwesomeIcon
+                className="container__balanceSequence--step--icon"
+                icon={iconB}
+              />
+            )}
+
+            <span className="container__balanceSequence--step--destinationB">
+              {second && second !== OUT ? second : ""}
             </span>
-            <FontAwesomeIcon
-              className="container__balanceSequence--step--icon"
-              icon={iconC()}
-            />
           </div>
         )
       })}
 
+      {/* Fuel burnt during the hoisting sequence */}
       <div className="container__balanceSequence--fuel">
         <div className="container__balanceSequence--fuel--label">
           Fuel burnt during hoisting
         </div>
         <WeightInput
           value={hoistFuel}
-          onChange={(value) => setHoistFuel(value)}
+          onChange={setHoistFuel}
           step={10}
           trash={false}
         />
