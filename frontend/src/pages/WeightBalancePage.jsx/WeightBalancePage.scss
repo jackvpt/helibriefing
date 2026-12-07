@@ -1,39 +1,39 @@
 @use "../../styles/utils" as *;
 
-
 .container__weightBalancePage {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   justify-content: flex-start;
-  padding:1rem;
+  padding: 1rem;
+  gap: 1rem;
+  flex-wrap: wrap;
 
-  &--configurationAndEnvelopes {
+  &--configurationAndFuel {
     display: flex;
-    flex-direction: row;
+    flex-direction: column;
     justify-content: flex-start;
-    align-items: center;
     gap: 1rem;
+  }
 
-    &--configurationAndFuel {
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-start;
-      gap: 1rem;
-      height: 100%;
-    }
+  &--configuration {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+  }
 
-    &--configuration {
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-start;
-      height: 100%;
-    }
+  &--envelopes {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 0.5rem;
+    border: 1px solid #376996;
+    min-width:375px;
+  }
 
-    &--envelopes {
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-      height: 100%;
-    }
+  &--balanceSheet {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    height: 100%;
   }
 }

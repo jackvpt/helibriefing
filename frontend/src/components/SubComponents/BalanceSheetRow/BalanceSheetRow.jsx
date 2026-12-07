@@ -10,10 +10,10 @@ const BalanceSheetRow = ({
   armLateral,
   momentLateral,
 }) => {
+  if (!weight || weight === 0) return null
+  
   return (
-    <div
-      className={`container__balanceSheetRow row--${category}`}
-    >
+    <div className={`container__balanceSheetRow row--${category}`}>
       <div className={`container__balanceSheetRow--item`}>{item}</div>
       <div className={`container__balanceSheetRow--weight `}>{weight}</div>
       <div className={`container__balanceSheetRow--armLongitudinal `}>

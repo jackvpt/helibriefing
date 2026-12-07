@@ -71,7 +71,6 @@ const AircraftConfiguration = ({ configuration }) => {
   )
 
   const handleSeatClick = (element) => () => {
-    console.log(element)
     const currentWeight = weightByCode[element.displayCode] ?? 0
     const newWeight = currentWeight === customWeight ? 0 : customWeight
 
@@ -138,8 +137,11 @@ const AircraftConfiguration = ({ configuration }) => {
             const size = OBJECT_COMPONENTS[element.elementType].size ?? 500
             const isOccupied = (weightByCode[element.displayCode] ?? 0) > 0
             return (
-              <>
-                <div className="container__aircraftConfiguration--image--offsetLine">
+              <div key={element.id}>
+                <div
+                  className="container__aircraftConfiguration--image--offsetLine"
+                  key={element.name}
+                >
                   <svg
                     width="100%"
                     height="100%"
@@ -158,7 +160,7 @@ const AircraftConfiguration = ({ configuration }) => {
                 </div>
                 <div
                   className="container__aircraftConfiguration--image--element"
-                  key={element.id}
+                  onClick={handleSeatClick(element)}
                   style={{
                     left: `${offsetLeft - (OBJECT_SCALE_X(size) * 100) / 2}%`,
                     top: `${offsetTop - (OBJECT_SCALE_Y(size) * 100) / 2}%`,
@@ -168,15 +170,11 @@ const AircraftConfiguration = ({ configuration }) => {
                 >
                   <div
                     className={`container__aircraftConfiguration--image--element--text ${isOccupied ? "text--occupied" : ""}`}
-                    onClick={handleSeatClick(element)}
                   >
                     {element.displayCode}
                   </div>
 
-                  <div
-                    className="container__aircraftConfiguration--image--element--weight"
-                    onClick={handleSeatClick(element)}
-                  >
+                  <div className="container__aircraftConfiguration--image--element--weight">
                     {weightByCode[element.displayCode] > 0
                       ? weightByCode[element.displayCode]
                       : ""}
@@ -186,14 +184,13 @@ const AircraftConfiguration = ({ configuration }) => {
                     className={`container__aircraftConfiguration--image--element--component ${isOccupied ? "component--occupied" : ""}`}
                     role="img"
                     aria-label={`Siège ${element.displayCode}`}
-                    onClick={handleSeatClick(element)}
                     style={{
                       transform: `rotate(${element.orientation ?? 0}deg)`,
                       transformOrigin: "center",
                     }}
                   />
                 </div>
-              </>
+              </div>
             )
           })}
         </div>

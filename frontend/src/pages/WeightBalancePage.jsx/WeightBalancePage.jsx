@@ -2,11 +2,17 @@
 import "./WeightBalancePage.scss"
 
 // React
-import { useSelector } from "react-redux"
+import { useSelector, useDispatch } from "react-redux"
 
 // Hooks
 import { useGetConfigurationsByAircraftType } from "../../hooks/useConfigurations"
 import { useGetAllAircraftTypes } from "../../hooks/useAircraftTypes"
+
+// Store
+import {
+  updateLandingArm,
+  updateTakeoffArm,
+} from "../../store/features/weightBalanceSlice"
 
 // Components
 import AircraftConfiguration from "../../components/AircraftConfiguration/AircraftConfiguration"
@@ -15,6 +21,7 @@ import AircraftFuel from "../../components/AircraftFuel/AircraftFuel"
 import WeightsReport from "../../components/WeightsReport/WeightsReport"
 import EnvelopeDiagram from "../../components/Balance/EnvelopeDiagram/EnvelopeDiagram"
 import BalanceSheet from "../../components/BalanceSheet/BalanceSheet"
+import BalanceSequence from "../../components/BalanceSequence/BalanceSequence"
 
 // Utils
 import { interpolateMoment } from "../../utils/calculations"
@@ -24,6 +31,8 @@ const WeightBalancePage = () => {
   const { data: aircraftTypes } = useGetAllAircraftTypes({ enabled: true })
 
   // Store
+  const dispatch = useDispatch()
+
   const selectedAircraft = useSelector(
     (state) => state.settings.selectedAircraft,
   )
@@ -108,6 +117,15 @@ const WeightBalancePage = () => {
     pushPoint() // Include point with 0 fuel
   }
 
+  dispatch(
+    updateTakeoffArm({
+      arm: {
+        longitudinal: cogLongitudinalPoints[0].arm,
+        lateral: cogLateralPoints[0].arm,
+      },
+    }),
+  )
+
   let landingCog = {
     weight: 0,
     moment: {
@@ -128,23 +146,32 @@ const WeightBalancePage = () => {
       group.value,
     )
   }
+
   landingCog.weight =
     zeroFuelWeight +
     landingFuelGroups.reduce((sum, group) => sum + group.value, 0)
 
+  dispatch(
+    updateLandingArm({
+      arm: {
+        longitudinal: landingCog.moment.longitudinal / landingCog.weight,
+        lateral: landingCog.moment.lateral / landingCog.weight,
+      },
+    }),
+  )
+
   return (
     <section className="container__weightBalancePage">
-      <div className="container__weightBalancePage--configurationAndEnvelopes">
-        <div className="container__weightBalancePage--configurationAndEnvelopes--configurationAndFuel">
+        <div className="container__weightBalancePage--configurationAndFuel">
           <AircraftConfigurationElements />
           <AircraftFuel aircraftType={selectedAircraft?.aircraftType} />
           <WeightsReport />
         </div>
-        <div className="container__weightBalancePage--configurationAndEnvelopes--configuration">
+        <div className="container__weightBalancePage--configuration">
           <AircraftConfiguration configuration={selectedConfiguration} />
         </div>
         {/** Longitudinal Envelope */}
-        <div className="container__weightBalancePage--configurationAndEnvelopes--envelopes">
+        <div className="container__weightBalancePage--envelopes">
           <EnvelopeDiagram
             aircraftType={aircraftType}
             envelope={envelope}
@@ -170,8 +197,12 @@ const WeightBalancePage = () => {
             }}
           />
         </div>
-        <BalanceSheet />
-      </div>
+        <div className="container__weightBalancePage--sequence">
+          <BalanceSequence />
+        </div>
+        <div className="container__weightBalancePage--balanceSheet">
+          <BalanceSheet />
+        </div>
     </section>
   )
 }

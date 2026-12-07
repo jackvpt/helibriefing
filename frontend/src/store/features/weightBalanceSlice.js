@@ -42,7 +42,11 @@ const initialState = {
   },
 
   /** @type {Object} */
-  zeroFuel: { weight: 0, moments: { longitudinal: 0, lateral: 0 } },
+  zeroFuel: {
+    weight: 0,
+    arm: { longitudinal: 0, lateral: 0 },
+    moments: { longitudinal: 0, lateral: 0 },
+  },
 
   /** @type {Object} Fuel weights for takeoff and landing. */
   fuel: {
@@ -53,10 +57,18 @@ const initialState = {
   },
 
   /** @type {Object} */
-  takeoff: { weight: 0, moments: { longitudinal: 0, lateral: 0 } },
+  takeoff: {
+    weight: 0,
+    arm: { longitudinal: 0, lateral: 0 },
+    moments: { longitudinal: 0, lateral: 0 },
+  },
 
   /** @type {Object} */
-  landing: { weight: 0, moments: { longitudinal: 0, lateral: 0 } },
+  landing: {
+    weight: 0,
+    arm: { longitudinal: 0, lateral: 0 },
+    moments: { longitudinal: 0, lateral: 0 },
+  },
 }
 
 /**
@@ -130,8 +142,6 @@ const weightBalanceSlice = createSlice({
     setFuelGroups: (state, action) => {
       const fuelGroups = action.payload
 
-  
-
       state.fuel.takeoffGroups = fuelGroups.map((group) => ({
         abbreviatedName: group.abbreviatedName,
         value: 0,
@@ -162,6 +172,30 @@ const weightBalanceSlice = createSlice({
       )
 
       recomputeTotals(state)
+    },
+
+    updateTakeoffArm: (state, action) => {
+      const { arm } = action.payload
+      state.takeoff.arm = {
+        longitudinal: Math.floor(arm.longitudinal) || 0,
+        lateral: Math.floor(arm.lateral) || 0,
+      }
+      state.takeoff.moments = {
+        longitudinal: Math.floor(arm.longitudinal * state.takeoff.weight),
+        lateral: Math.floor(arm.lateral * state.takeoff.weight),
+      }
+    },
+
+    updateLandingArm: (state, action) => {
+      const { arm } = action.payload
+      state.landing.arm = {
+        longitudinal: Math.floor(arm.longitudinal) || 0,
+        lateral: Math.floor(arm.lateral) || 0,
+      }
+      state.landing.moments = {
+        longitudinal: Math.floor(arm.longitudinal * state.landing.weight),
+        lateral: Math.floor(arm.lateral * state.landing.weight),
+      }
     },
   },
 })
@@ -226,6 +260,14 @@ const recomputeTotals = (state) => {
       state.configurationElements.moments.lateral,
   }
 
+  state.zeroFuel.arm = {
+    longitudinal:
+      Math.floor(state.zeroFuel.moments.longitudinal / state.zeroFuel.weight) ||
+      0,
+    lateral:
+      Math.floor(state.zeroFuel.moments.lateral / state.zeroFuel.weight) || 0,
+  }
+
   // Take-off
   state.takeoff.weight = state.zeroFuel.weight + state.fuel.takeoffTotal
 
@@ -243,6 +285,8 @@ export const {
   updateConfigurationElementWeight,
   setFuelGroups,
   updateFuelGroups,
+  updateTakeoffArm,
+  updateLandingArm
 } = weightBalanceSlice.actions
 
 export default weightBalanceSlice.reducer

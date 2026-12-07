@@ -46,17 +46,16 @@ const BalanceSheet = () => {
       {/* Configuration Elements */}
       {elements.map((element, index) => {
         const { weight, arm, moments } = element
-        const show = (value) => (weight === 0 ? "" : (value ?? ""))
         return (
           <BalanceSheetRow
             key={index}
             category="row"
             item={element.name}
-            weight={show(weight)}
+            weight={weight}
             armLongitudinal={arm?.longitudinal ?? ""}
-            momentLongitudinal={show(moments?.longitudinal)}
+            momentLongitudinal={moments?.longitudinal}
             armLateral={arm?.lateral ?? ""}
-            momentLateral={show(moments?.lateral)}
+            momentLateral={moments?.lateral}
           />
         )
       })}
@@ -66,8 +65,32 @@ const BalanceSheet = () => {
         category="total"
         item="Zero fuel"
         weight={weightBalance.zeroFuel.weight}
+        armLongitudinal={weightBalance.zeroFuel.arm.longitudinal}
         momentLongitudinal={weightBalance.zeroFuel.moments.longitudinal}
+        armLateral={weightBalance.zeroFuel.arm.lateral}
         momentLateral={weightBalance.zeroFuel.moments.lateral}
+      />
+
+      {/* Take-off */}
+      <BalanceSheetRow
+        category="total"
+        item="Take-off"
+        weight={weightBalance.takeoff.weight}
+        armLongitudinal={weightBalance.takeoff.arm.longitudinal}
+        momentLongitudinal={weightBalance.takeoff.moments.longitudinal}
+        armLateral={weightBalance.takeoff.arm.lateral}
+        momentLateral={weightBalance.takeoff.moments.lateral}
+      />
+      
+      {/* Landing */}
+      <BalanceSheetRow
+        category="total"
+        item="Landing"
+        weight={weightBalance.landing.weight}
+        armLongitudinal={weightBalance.landing.arm.longitudinal}
+        momentLongitudinal={weightBalance.landing.moments.longitudinal}
+        armLateral={weightBalance.landing.arm.lateral}
+        momentLateral={weightBalance.landing.moments.lateral}
       />
     </div>
   )

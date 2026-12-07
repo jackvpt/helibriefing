@@ -212,7 +212,7 @@ const EnvelopeDiagram = ({
         y={HEIGHT - 12}
         textAnchor="middle"
       >
-        Arm ({UNIT_LABELS[envelope.distanceUnit]})
+        Arm {direction} ({UNIT_LABELS[envelope.distanceUnit]})
       </text>
       <text
         className="container__envelopeDiagram--axisLabel"
