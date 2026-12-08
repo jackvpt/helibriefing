@@ -50,6 +50,8 @@ const EnvelopeDiagram = ({
   points = [],
   landingCog = null,
 }) => {
+
+
   const clipId = useId().replace(/:/g, "")
   const diagram = envelope?.[direction]
   if (!diagram) return <p>No {direction} diagram for this envelope.</p>
@@ -69,7 +71,7 @@ const EnvelopeDiagram = ({
 
   const path =
     diagram.points
-      .map((p, i) => `${i === 0 ? "M" : "L"}${x(p.arm)},${y(p.weight)}`)
+      .map((point, i) => `${i === 0 ? "M" : "L"}${x(point.arm)},${y(point.weight)}`)
       .join(" ") + " Z"
 
   const checkedPoints = points.map((point) => ({
@@ -83,7 +85,7 @@ const EnvelopeDiagram = ({
     isWithin: checkedPoints[index].isWithin && point.isWithin,
   }))
 
-  const isOutOfLimits = () =>{
+  const isOutOfLimits = () => {
     if (segments.some((segment) => !segment.isWithin)) {
       return true
     }

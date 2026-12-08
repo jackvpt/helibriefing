@@ -2,8 +2,14 @@
 import "./BalanceSequence.scss"
 
 // React
-import { useMemo, useState } from "react"
-import { useSelector } from "react-redux"
+import { useEffect, useMemo } from "react"
+import { useDispatch, useSelector } from "react-redux"
+
+// Store
+import {
+  setHoistSequenceFuel,
+  setHoistStepsConfigurationElements,
+} from "../../store/features/weightBalanceSlice"
 
 // FontAwesome
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
@@ -70,13 +76,13 @@ const applyMove = (elements, outStack, { from, to }) => {
 
   // Update the stack of people who are outside
   let nextOutStack = from === OUT ? outStack.slice(0, -1) : outStack
-  if (to === OUT) nextOutStack = [...nextOutStack, weight]
+  if (to === OUT) nextOutStack = [...nextOutStack, 0]
 
   // The origin is emptied, the destination receives the weight
-  let nextElements = elements.map((el) => {
-    if (el.name === from) return withWeight(el, 0)
-    if (el.name === to) return withWeight(el, weight)
-    return el
+  let nextElements = elements.map((element) => {
+    if (element.name === from) return withWeight(element, 0)
+    if (element.name === to) return withWeight(element, weight)
+    return element
   })
 
   // "Hoist", "HHO on skid"... may not exist in the configuration: create a virtual element
@@ -98,13 +104,13 @@ const applyMove = (elements, outStack, { from, to }) => {
 
 const BalanceSequence = () => {
   // Store
+  const dispatch = useDispatch()
   const configurationElements = useSelector(
     (state) => state.weightBalance.configurationElements.elements,
   )
-
-  // Local state
-  const [startFuel, setStartFuel] = useState(50)
-  const [hoistFuel, setHoistFuel] = useState(40)
+  const hoistSequenceFuel = useSelector(
+    (state) => state.weightBalance.hoistSequenceFuel,
+  )
 
   // Flat list of moves: { stepIndex, from, to, weight, elements }
   // `elements` is the state of all the elements AFTER this move.
@@ -117,11 +123,44 @@ const BalanceSequence = () => {
       const result = applyMove(elements, outStack, move)
       elements = result.elements
       outStack = result.outStack
-      return { ...move, weight: result.weight, elements: result.elements }
+      const weight =
+        elements.reduce((sum, element) => sum + (element.weight ?? 0), 0) +
+        outStack.reduce((sum, w) => sum + w, 0)
+      const momentsLongitudinal = elements.reduce(
+        (sum, element) => sum + (element.moments?.longitudinal ?? 0),
+        0,
+      )
+      const momentsLateral = elements.reduce(
+        (sum, element) => sum + (element.moments?.lateral ?? 0),
+        0,
+      )
+      const moments = {
+        longitudinal: momentsLongitudinal,
+        lateral: momentsLateral,
+      }
+      const newElementMoves = {
+        ...move,
+        elements: result.elements,
+        weight,
+        moments,
+      }
+      return newElementMoves
     })
   }, [configurationElements])
 
-  console.log(moves)
+  // Local functions
+  const handleFuelChange = (phase, value) => {
+    dispatch(
+      setHoistSequenceFuel({
+        ...hoistSequenceFuel,
+        [phase]: value,
+      }),
+    )
+  }
+
+  useEffect(() => {
+    dispatch(setHoistStepsConfigurationElements(moves))
+  }, [moves, dispatch])
 
   return (
     <div className="container__balanceSequence">
@@ -131,50 +170,51 @@ const BalanceSequence = () => {
           Fuel burnt during cruise
         </div>
         <WeightInput
-          value={startFuel}
-          onChange={setStartFuel}
+          value={hoistSequenceFuel.fuelBurntBefore}
+          onChange={(value) => handleFuelChange("fuelBurntBefore", value)}
           step={10}
           trash={false}
         />
       </div>
+      <div className="container__balanceSequence--steps">
+        {sequenceSteps.map((step, index) => {
+          const iconA =
+            step.origin === OUT ? faPersonCirclePlus : faPersonWalkingArrowRight
 
-      {sequenceSteps.map((step, index) => {
-        const iconA =
-          step.origin === OUT ? faPersonCirclePlus : faPersonWalkingArrowRight
+          const second = step.destinations[1]
+          let iconB = null
+          if (second === OUT) iconB = faPersonCircleMinus
+          else if (second) iconB = faPersonWalkingArrowRight
 
-        const second = step.destinations[1]
-        let iconB = null
-        if (second === OUT) iconB = faPersonCircleMinus
-        else if (second) iconB = faPersonWalkingArrowRight
+          return (
+            <div key={index} className="container__balanceSequence--steps--row">
+              <span className="container__balanceSequence--step--origin">
+                {step.origin !== OUT ? step.origin : ""}
+              </span>
 
-        return (
-          <div key={index} className="container__balanceSequence--step">
-            <span className="container__balanceSequence--step--origin">
-              {step.origin !== OUT ? step.origin : ""}
-            </span>
-
-            <FontAwesomeIcon
-              className="container__balanceSequence--step--icon"
-              icon={iconA}
-            />
-
-            <span className="container__balanceSequence--step--destinationA">
-              {step.destinations[0] || ""}
-            </span>
-
-            {iconB && (
               <FontAwesomeIcon
                 className="container__balanceSequence--step--icon"
-                icon={iconB}
+                icon={iconA}
               />
-            )}
 
-            <span className="container__balanceSequence--step--destinationB">
-              {second && second !== OUT ? second : ""}
-            </span>
-          </div>
-        )
-      })}
+              <span className="container__balanceSequence--step--destinationA">
+                {step.destinations[0] || ""}
+              </span>
+
+              {iconB && (
+                <FontAwesomeIcon
+                  className="container__balanceSequence--step--icon"
+                  icon={iconB}
+                />
+              )}
+
+              <span className="container__balanceSequence--step--destinationB">
+                {second && second !== OUT ? second : ""}
+              </span>
+            </div>
+          )
+        })}
+      </div>
 
       {/* Fuel burnt during the hoisting sequence */}
       <div className="container__balanceSequence--fuel">
@@ -182,8 +222,8 @@ const BalanceSequence = () => {
           Fuel burnt during hoisting
         </div>
         <WeightInput
-          value={hoistFuel}
-          onChange={setHoistFuel}
+          value={hoistSequenceFuel.fuelBurntDuring}
+          onChange={(value) => handleFuelChange("fuelBurntDuring", value)}
           step={10}
           trash={false}
         />

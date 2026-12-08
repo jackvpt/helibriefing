@@ -3,6 +3,8 @@
 .container__balanceSequence {
   display: flex;
   flex-direction: column;
+  justify-content: flex-start;
+  height: 100%;
   padding: 1rem;
   border: 1px solid #376996;
 
@@ -12,7 +14,6 @@
     justify-content: flex-start;
     align-items: center;
     gap: 1rem;
-    margin: 1rem 0;
 
     &--label {
       color: $text-color-2;
@@ -20,38 +21,46 @@
     }
   }
 
-  &--step {
-    display: grid;
-    grid-template-columns: 1fr 1.5rem 1fr 1.5rem 1fr 3rem;
-    align-items: center;
-    column-gap: 0.5rem;
-    padding: 0.25rem 0;
-    color: $text-color-2;
+  &--steps {
+    margin: 1rem 0;
+    padding: 0.5rem 0;
 
-    * {
-      font-size: 0.9rem;
-    }
+    border-top: 1px solid $text-color-2;
+    border-bottom: 1px solid $text-color-2;
 
-    &--origin {
-      text-align: right;
-    }
+    &--row {
+      display: grid;
+      grid-template-columns: 1fr 1.5rem 1fr 1.5rem 1fr 3rem;
+      align-items: center;
+      column-gap: 0.5rem;
+      padding: 0.25rem 0;
+      color: $text-color-2;
 
-    &--icon {
-      justify-self: center;
-      font-size: 1.1rem;
-    }
+      * {
+        font-size: 0.9rem;
+      }
 
-    &--destinationA {
-      text-align: center;
-    }
+      &--origin {
+        text-align: right;
+      }
 
-    &--destinationB {
-      text-align: right;
-    }
+      &--icon {
+        justify-self: center;
+        font-size: 1.1rem;
+      }
 
-    &--weight {
-      text-align: right;
-      font-variant-numeric: tabular-nums;
+      &--destinationA {
+        text-align: center;
+      }
+
+      &--destinationB {
+        text-align: right;
+      }
+
+      &--weight {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
     }
   }
 }

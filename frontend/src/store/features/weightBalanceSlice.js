@@ -41,6 +41,21 @@ const initialState = {
     moments: { longitudinal: 0, lateral: 0 },
   },
 
+  /** @type {Array<Object>} Configuration elements for hoist steps. */
+  hoistStepsConfigurationElements: [
+    {
+      elements: [],
+      weight: 0,
+      moments: { longitudinal: 0, lateral: 0 },
+    },
+  ],
+
+  /** @type {Object} Fuel burnt during the hoisting sequence. */
+  hoistSequenceFuel:{
+    fuelBurntBefore: 50,
+    fuelBurntDuring: 40,
+  },
+
   /** @type {Object} */
   zeroFuel: {
     weight: 0,
@@ -135,6 +150,16 @@ const weightBalanceSlice = createSlice({
         element.weight = w
         element.moments = computeMoment(element.arm, w)
       }
+      recomputeTotals(state)
+    },
+
+    setHoistStepsConfigurationElements: (state, action) => {
+      state.hoistStepsConfigurationElements = action.payload
+      recomputeTotals(state)
+    },
+
+    setHoistSequenceFuel: (state, action) => {
+      state.hoistSequenceFuel = action.payload
       recomputeTotals(state)
     },
 
@@ -283,10 +308,12 @@ export const {
   setConfiguration,
   setConfigurationElements,
   updateConfigurationElementWeight,
+  setHoistStepsConfigurationElements,
+  setHoistSequenceFuel,
   setFuelGroups,
   updateFuelGroups,
   updateTakeoffArm,
-  updateLandingArm
+  updateLandingArm,
 } = weightBalanceSlice.actions
 
 export default weightBalanceSlice.reducer

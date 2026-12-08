@@ -31,6 +31,29 @@ const FUEL_STEP = 5
 
 const safeArm = (moment, weight) => (weight > 0 ? moment / weight : 0)
 
+const computeCogHoistSequence = ({
+  aircraftType,
+  emptyEquipped,
+  hoistStepsConfigurationElements,
+  takeoffFuelGroups,
+  landingFuelGroups,
+}) => {
+  let cogLongitudinalPoints = []
+  let cogLateralPoints = []
+
+  // Empty Equipped
+  cogLongitudinalPoints.push({ arm: emptyEquipped.moments.longitudinal / emptyEquipped.weight, weight: emptyEquipped.weight })
+  cogLateralPoints.push({ arm: emptyEquipped.moments.lateral / emptyEquipped.weight, weight: emptyEquipped.weight })
+
+  
+
+
+  return {
+    cogLongitudinalPoints,
+    cogLateralPoints,
+  }
+}
+
 const computeCog = ({
   aircraftType,
   zeroFuelWeight,
@@ -94,7 +117,7 @@ const computeCog = ({
 
   for (const group of landingFuelGroups) {
     const fuelGroup = groups.find(
-      (g) => g.abbreviatedName === group.abbreviatedName,
+      (grp) => grp.abbreviatedName === group.abbreviatedName,
     )
     if (!fuelGroup) continue
     landingMoment.longitudinal += interpolateMoment(
@@ -135,6 +158,11 @@ const WeightBalancePage = () => {
   const selectedAircraft = useSelector(
     (state) => state.settings.selectedAircraft,
   )
+
+  const emptyEquipped = useSelector(
+    (state) => state.weightBalance.emptyEquipped,
+  )
+
   const zeroFuelWeight = useSelector(
     (state) => state.weightBalance.zeroFuel.weight,
   )
@@ -146,6 +174,10 @@ const WeightBalancePage = () => {
   )
   const landingFuelGroups = useSelector(
     (state) => state.weightBalance.fuel.landingGroups,
+  )
+
+  const hoistStepsConfigurationElements = useSelector(
+    (state) => state.weightBalance.hoistStepsConfigurationElements,
   )
 
   const aircraftType = aircraftTypes?.find(
@@ -179,6 +211,29 @@ const WeightBalancePage = () => {
     landingFuelGroups,
   ])
 
+  /** 
+   * Compute the center of gravity sequence for the hoist steps.
+   * This is derived from the aircraft type, empty equipped weight,
+   * hoist steps configuration elements, and fuel groups.
+   */
+    const cogHoistSequence = useMemo(() => {
+    if (!aircraftType) return null
+
+    return computeCogHoistSequence({
+      aircraftType,
+      emptyEquipped,
+      hoistStepsConfigurationElements,
+      takeoffFuelGroups,
+      landingFuelGroups,
+    })
+  }, [
+    aircraftType,
+    emptyEquipped,
+    hoistStepsConfigurationElements,
+    takeoffFuelGroups,
+    landingFuelGroups,
+  ])
+
   // Sync derived arms to the store (outside render)
   useEffect(() => {
     if (!cog) return
@@ -201,11 +256,16 @@ const WeightBalancePage = () => {
     )
   }, [cog, dispatch])
 
+
+
   if (!selectedConfiguration || !cog) {
     return null
   }
 
   const { cogLongitudinalPoints, cogLateralPoints, landingCog } = cog
+
+  const zzz=cogHoistSequence
+  console.log("ZZZ",zzz)
 
   return (
     <section className="container__weightBalancePage">
