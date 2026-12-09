@@ -1,6 +1,5 @@
 @use "../../styles/utils" as *;
 
-
 .container__aircraftConfiguration {
   display: flex;
   flex-direction: column;
@@ -9,15 +8,14 @@
   border: 1px solid $primary-color-3;
   max-width: 500px;
   height: 100%;
-  
+
   &--image {
     position: relative;
     isolation: isolate;
     width: 100%;
     max-width: 200px;
     aspect-ratio: 1 / 1;
-    
-    
+
     &--aircraft {
       display: block;
       position: absolute;
@@ -31,7 +29,6 @@
       position: absolute;
       inset: 0;
       pointer-events: none;
-
     }
 
     &--element {
@@ -144,6 +141,33 @@
             outline: 1px solid var(--focus, #1a73e8);
             outline-offset: 2px;
           }
+        }
+      }
+    }
+
+    &--tools {
+      display: flex;
+      flex-direction: row;
+      justify-content: flex-start;
+      gap: 1rem;
+
+      &--button {
+        padding: 0 0.25rem;
+        font-size: 0.8rem;
+        cursor: pointer;
+      }
+
+      .buttonClear {
+        background-color: orange;
+        &:hover {
+          background-color: darken(orange, 10%);
+        }
+      }
+
+      .buttonDispatch {
+        background-color: green;
+        &:hover {
+          background-color: darken(green, 10%);
         }
       }
     }

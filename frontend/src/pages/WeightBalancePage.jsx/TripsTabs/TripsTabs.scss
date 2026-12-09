@@ -1,0 +1,86 @@
+@use "../../../styles/utils" as *;
+
+.container__tripsTabs {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  border: 1px solid #376996;
+
+  &--header {
+    display: flex;
+    justify-content: flex-start;
+    width: 100%;
+    background-color: $primary-color-4;
+    color: $text-color-2;
+
+    &--tabs {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+
+      &--tab {
+        position: relative;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        width: 100%;
+        padding: 0.5rem 0;
+        border: 1px solid $text-color-2;
+        transition: background-color 0.2s ease;
+        cursor: pointer;
+
+        &:hover {
+          background-color: $primary-color-1;
+        }
+
+        h2 {
+          font-size: 1.1rem;
+          text-align: center;
+          width: 100%;
+        }
+
+        &--icon {
+          position: absolute;
+          right: 0.5rem;
+          cursor: pointer;
+          transition: color 0.2s ease;
+
+          &:hover {
+            color: red;
+          }
+        }
+      }
+
+      .tabActive {
+        background-color: $primary-color-1;
+      }
+    }
+
+    &--add {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 10%;
+
+      &--icon {
+        cursor: pointer;
+
+        &:hover:not(.iconDisabled) {
+          color: $primary-color-1;
+        }
+
+        &.iconDisabled {
+          cursor: not-allowed;
+          opacity: 0.5;
+        }
+      }
+    }
+  }
+
+  &--content {
+    display: flex;
+    flex-direction: row;
+    gap: 1rem;
+  }
+}

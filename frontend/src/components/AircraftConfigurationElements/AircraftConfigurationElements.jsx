@@ -14,14 +14,16 @@ const AircraftConfigurationElements = () => {
   const dispatch = useDispatch()
 
   // Data from Redux store
+  const selectedTrip = useSelector((state) => state.weightBalance.selectedTrip)
   const configurationElements = useSelector(
-    (state) => state.weightBalance.configurationElements.elements,
+    (state) => state.weightBalance.trips[selectedTrip].configurationElements.elements,
   )
 
   // Local functions
   const handleWeightChange = (displayCode, weight) => {
     dispatch(
       updateConfigurationElementWeight({
+        tripIndex: selectedTrip,
         displayCode,
         weight: Number(weight),
       }),
@@ -29,7 +31,6 @@ const AircraftConfigurationElements = () => {
   }
   return (
     <div className="container__aircraftConfigurationElements">
-
       {configurationElements.map((element) => (
         <div
           key={element.displayCode}

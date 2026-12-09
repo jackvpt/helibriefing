@@ -16,13 +16,12 @@ import {
 } from "../../store/features/weightBalanceSlice"
 
 // Components
-import AircraftConfiguration from "../../components/AircraftConfiguration/AircraftConfiguration"
-import AircraftConfigurationElements from "../../components/AircraftConfigurationElements/AircraftConfigurationElements"
-import AircraftFuel from "../../components/AircraftFuel/AircraftFuel"
+import AircraftFuel from "./AircraftFuel/AircraftFuel"
 import WeightsReport from "../../components/WeightsReport/WeightsReport"
 import EnvelopeDiagram from "../../components/Balance/EnvelopeDiagram/EnvelopeDiagram"
 import BalanceSheet from "../../components/BalanceSheet/BalanceSheet"
 import BalanceSequence from "../../components/BalanceSequence/BalanceSequence"
+import TripsTabs from "./TripsTabs/TripsTabs"
 
 // Utils
 import { interpolateMoment } from "../../utils/calculations"
@@ -31,22 +30,75 @@ const FUEL_STEP = 5
 
 const safeArm = (moment, weight) => (weight > 0 ? moment / weight : 0)
 
+const getFuelMomemts = (fuelMomentsGroups, groupAbbreviatedName, fuelMass) => {
+  // Get the fuel group corresponding to the specified abbreviated name
+  const fuelGroup =
+    fuelMomentsGroups.find(
+      (group) => group.abbreviatedName === groupAbbreviatedName,
+    )?.rows ?? []
+
+  /**
+   * Converts the fuel group rows into a table format suitable for interpolation.
+   * Each row contains the mass and the corresponding longitudinal and lateral moments.
+   * Returns an object with longitudinal and lateral arrays for interpolation.
+   */
+  const fuelGroupTable = {
+    groupAbbreviatedName,
+    longitudinal: fuelGroup.map(({ mass, moment }) => ({
+      value: mass,
+      moment: moment.longitudinal,
+    })),
+    lateral: fuelGroup.map(({ mass, moment }) => ({
+      value: mass,
+      moment: moment.lateral,
+    })),
+  }
+
+  // Interpolate the moments for the given fuel mass using the fuel group table
+  const momentLongitudinal = interpolateMoment(
+    fuelGroupTable.longitudinal,
+    fuelMass,
+  )
+  const momentLateral = interpolateMoment(fuelGroupTable.lateral, fuelMass)
+
+  return {
+    longitudinal: momentLongitudinal,
+    lateral: momentLateral,
+  }
+}
+
 const computeCogHoistSequence = ({
   aircraftType,
-  emptyEquipped,
+  zeroFuel,
+  configurationElements,
   hoistStepsConfigurationElements,
+  hoistSequenceFuel,
   takeoffFuelGroups,
   landingFuelGroups,
 }) => {
   let cogLongitudinalPoints = []
   let cogLateralPoints = []
 
-  // Empty Equipped
-  cogLongitudinalPoints.push({ arm: emptyEquipped.moments.longitudinal / emptyEquipped.weight, weight: emptyEquipped.weight })
-  cogLateralPoints.push({ arm: emptyEquipped.moments.lateral / emptyEquipped.weight, weight: emptyEquipped.weight })
+  // cogLongitudinalPoints.push({
+  //   arm: safeArm(zeroFuel.moments.longitudinal, zeroFuel.weight),
+  //   weight: zeroFuel.weight,
+  // })
+  // cogLateralPoints.push({
+  //   arm: safeArm(zeroFuel.moments.lateral, zeroFuel.weight),
+  //   weight: zeroFuel.weight,
+  // })
 
-  
-
+  let takeoffFuelMoments = { longitudinal: 0, lateral: 0 }
+  takeoffFuelGroups.map(({ abbreviatedName, value }) => {
+    const fuelGroupMoment = getFuelMomemts(
+      aircraftType.fuelMoments.groups,
+      abbreviatedName,
+      value,
+    )
+    takeoffFuelMoments.longitudinal += fuelGroupMoment.longitudinal
+    takeoffFuelMoments.lateral += fuelGroupMoment.lateral
+    return fuelGroupMoment
+  })
 
   return {
     cogLongitudinalPoints,
@@ -93,10 +145,10 @@ const computeCog = ({
     let longitudinal = zeroFuelMoments.longitudinal
     let lateral = zeroFuelMoments.lateral
 
-    groups.forEach((group, i) => {
-      weight += remaining[i]
-      longitudinal += interpolateMoment(group.longitudinal, remaining[i])
-      lateral += interpolateMoment(group.lateral, remaining[i])
+    groups.forEach((group, index) => {
+      weight += remaining[index]
+      longitudinal += interpolateMoment(group.longitudinal, remaining[index])
+      lateral += interpolateMoment(group.lateral, remaining[index])
     })
 
     cogLongitudinalPoints.push({ arm: safeArm(longitudinal, weight), weight })
@@ -163,12 +215,19 @@ const WeightBalancePage = () => {
     (state) => state.weightBalance.emptyEquipped,
   )
 
+  const configurationElements = useSelector(
+    (state) => state.weightBalance.configurationElements,
+  )
+
   const zeroFuelWeight = useSelector(
     (state) => state.weightBalance.zeroFuel.weight,
   )
   const zeroFuelMoments = useSelector(
     (state) => state.weightBalance.zeroFuel.moments,
   )
+
+  const zeroFuel = useSelector((state) => state.weightBalance.zeroFuel)
+
   const takeoffFuelGroups = useSelector(
     (state) => state.weightBalance.fuel.takeoffGroups,
   )
@@ -178,6 +237,10 @@ const WeightBalancePage = () => {
 
   const hoistStepsConfigurationElements = useSelector(
     (state) => state.weightBalance.hoistStepsConfigurationElements,
+  )
+
+  const hoistSequenceFuel = useSelector(
+    (state) => state.weightBalance.hoistSequenceFuel,
   )
 
   const aircraftType = aircraftTypes?.find(
@@ -211,25 +274,31 @@ const WeightBalancePage = () => {
     landingFuelGroups,
   ])
 
-  /** 
+  /**
    * Compute the center of gravity sequence for the hoist steps.
    * This is derived from the aircraft type, empty equipped weight,
    * hoist steps configuration elements, and fuel groups.
    */
-    const cogHoistSequence = useMemo(() => {
+  const cogHoistSequence = useMemo(() => {
     if (!aircraftType) return null
 
     return computeCogHoistSequence({
       aircraftType,
       emptyEquipped,
+      configurationElements,
+      zeroFuel,
       hoistStepsConfigurationElements,
+      hoistSequenceFuel,
       takeoffFuelGroups,
       landingFuelGroups,
     })
   }, [
     aircraftType,
     emptyEquipped,
+    configurationElements,
+    zeroFuel,
     hoistStepsConfigurationElements,
+    hoistSequenceFuel,
     takeoffFuelGroups,
     landingFuelGroups,
   ])
@@ -256,27 +325,18 @@ const WeightBalancePage = () => {
     )
   }, [cog, dispatch])
 
-
-
   if (!selectedConfiguration || !cog) {
     return null
   }
 
   const { cogLongitudinalPoints, cogLateralPoints, landingCog } = cog
 
-  const zzz=cogHoistSequence
-  console.log("ZZZ",zzz)
+  const _zzz = cogHoistSequence
 
   return (
     <section className="container__weightBalancePage">
-      <div className="container__weightBalancePage--configurationAndFuel">
-        <AircraftConfigurationElements />
-        <AircraftFuel aircraftType={selectedAircraft?.aircraftType} />
-        <WeightsReport />
-      </div>
-
       <div className="container__weightBalancePage--configuration">
-        <AircraftConfiguration configuration={selectedConfiguration} />
+        <TripsTabs />
       </div>
 
       <div className="container__weightBalancePage--envelopes">
@@ -302,7 +362,7 @@ const WeightBalancePage = () => {
       </div>
 
       <div className="container__weightBalancePage--sequence">
-        <BalanceSequence />
+        {/* <BalanceSequence /> */}
       </div>
 
       <div className="container__weightBalancePage--balanceSheet">

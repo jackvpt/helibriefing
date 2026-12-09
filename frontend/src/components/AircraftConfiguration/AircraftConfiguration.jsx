@@ -35,6 +35,7 @@ const fixedWeight = [35, 85, 90, 104]
 const AircraftConfiguration = ({ configuration }) => {
   // Redux store
   const dispatch = useDispatch()
+  const selectedTrip = useSelector((state) => state.weightBalance.selectedTrip)
 
   // Local state
   const [imageRatio, setImageRatio] = useState(1)
@@ -45,7 +46,8 @@ const AircraftConfiguration = ({ configuration }) => {
   )
 
   const storeElements = useSelector(
-    (state) => state.weightBalance.configurationElements.elements,
+    (state) =>
+      state.weightBalance.trips[selectedTrip].configurationElements.elements,
   )
 
   const noSeatImage = configuration.noSeatImageSrc ?? ""
@@ -70,16 +72,51 @@ const AircraftConfiguration = ({ configuration }) => {
     storeElements.map((e) => [e.displayCode, e.weight]),
   )
 
-  const handleSeatClick = (element) => () => {
+  const handleObjectClick = (element) => () => {
     const currentWeight = weightByCode[element.displayCode] ?? 0
     const newWeight = currentWeight === customWeight ? 0 : customWeight
 
     dispatch(
       updateConfigurationElementWeight({
+        tripIndex: selectedTrip,
         displayCode: element.displayCode,
         weight: newWeight,
       }),
     )
+  }
+
+  const handleClearClick = () => {
+    dispatch(
+      updateConfigurationElementWeight({
+        tripIndex: selectedTrip,
+        displayCode: "allItems",
+        weight: 0,
+      }),
+    )
+  }
+
+  const handleDispatchClick = () => {
+    const newElements = [
+      { displayCode: "LP", weight: 85 },
+      { displayCode: "RP", weight: 85 },
+      { displayCode: "2", weight: 85 },
+      { displayCode: "3", weight: 85 },
+      { displayCode: "4.5", weight: 85 },
+      { displayCode: "5", weight: 85 },
+      { displayCode: "C4", weight: 50 },
+      { displayCode: "C4.5", weight: 35 },
+      { displayCode: "Aft", weight: 80 },
+    ]
+
+    newElements.forEach((element) => {
+      dispatch(
+        updateConfigurationElementWeight({
+          tripIndex: selectedTrip,
+          displayCode: element.displayCode,
+          weight: element.weight,
+        }),
+      )
+    })
   }
 
   return (
@@ -160,7 +197,7 @@ const AircraftConfiguration = ({ configuration }) => {
                 </div>
                 <div
                   className="container__aircraftConfiguration--image--element"
-                  onClick={handleSeatClick(element)}
+                  onClick={handleObjectClick(element)}
                   style={{
                     left: `${offsetLeft - (OBJECT_SCALE_X(size) * 100) / 2}%`,
                     top: `${offsetTop - (OBJECT_SCALE_Y(size) * 100) / 2}%`,
@@ -219,6 +256,22 @@ const AircraftConfiguration = ({ configuration }) => {
               </button>
             ))}
           </div>
+        </div>
+        <div className="container__aircraftConfiguration--image--tools">
+          <button
+            type="button"
+            className="container__aircraftConfiguration--image--tools--button buttonClear"
+            onClick={() => handleClearClick()}
+          >
+            Clear
+          </button>
+          <button
+            type="button"
+            className="container__aircraftConfiguration--image--tools--button buttonDispatch"
+            onClick={() => handleDispatchClick()}
+          >
+            Dispatch
+          </button>
         </div>
       </div>
     </>

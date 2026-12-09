@@ -10,7 +10,7 @@ import BalanceSheetRow from "../SubComponents/BalanceSheetRow/BalanceSheetRow"
 const BalanceSheet = () => {
   // Store
   const weightBalance = useSelector((state) => state.weightBalance)
-  const elements = weightBalance.configurationElements.elements
+  const elements = weightBalance.trips[0].configurationElements.elements
 
   return (
     <div className="container__balanceSheet">

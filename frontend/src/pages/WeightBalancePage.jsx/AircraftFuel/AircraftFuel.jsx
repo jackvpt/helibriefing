@@ -5,21 +5,24 @@ import "./AircraftFuel.scss"
 import { useDispatch, useSelector } from "react-redux"
 
 // Hooks
-import { useGetAllAircraftTypes } from "../../hooks/useAircraftTypes"
+import { useGetAllAircraftTypes } from "../../../hooks/useAircraftTypes"
 
 // Store
-import { updateFuelGroups } from "../../store/features/weightBalanceSlice"
+import { updateFuelGroups } from "../../../store/features/weightBalanceSlice"
 
 // Components
-import WeightInput from "../SubComponents/WeightInput/WeightInput"
+import WeightInput from "../../../components/SubComponents/WeightInput/WeightInput"
 
 const AircraftFuel = ({ aircraftType }) => {
   // Store
   const dispatch = useDispatch()
-  const fuel = useSelector((state) => state.weightBalance.fuel)
 
-  const fuelTakeoffGroups = fuel.takeoffGroups
-  const fuelLandingGroups = fuel.landingGroups
+  const selectedTrip = useSelector((state) => state.weightBalance.selectedTrip)
+  const nbTrips = useSelector((state) => state.weightBalance.trips.length)
+
+  const fuel = useSelector((state) => state.weightBalance.trips[selectedTrip].fuel)
+  const fuelStartGroups = fuel.startGroups
+  const fuelEndGroups = fuel.endGroups
 
   // Data from hooks
   const { data: aircraftTypes } = useGetAllAircraftTypes()
@@ -32,13 +35,7 @@ const AircraftFuel = ({ aircraftType }) => {
 
   // Local functions
   const handleFuelChange = (phase, group, value) => {
-    dispatch(
-      updateFuelGroups({
-        phase,
-        group,
-        value,
-      }),
-    )
+    dispatch(updateFuelGroups({ selectedTrip, phase, group, value }))
   }
 
   return (
@@ -47,22 +44,24 @@ const AircraftFuel = ({ aircraftType }) => {
         <div className="container__aircraftFuel--singleGroup">
           <div className="container__aircraftFuel--singleGroup--row">
             <div className="container__aircraftFuel--singleGroup--row--label">
-              Take-off fuel
+              {selectedTrip === 0 ? "Take-off fuel" : "Start fuel"}
             </div>
             <WeightInput
-              value={fuelTakeoffGroups[0]?.value || 0}
-              onChange={(value) => handleFuelChange("takeoff", "Main", value)}
+              value={fuelStartGroups[0]?.value || 0}
+              onChange={(value) => handleFuelChange("start", "Main", value)}
               step={50}
+              max={fuelGroups[0]?.maximumQuantity}
             />
           </div>
           <div className="container__aircraftFuel--singleGroup--row">
             <div className="container__aircraftFuel--singleGroup--row--label">
-              Landing fuel
+              {selectedTrip === nbTrips - 1 ? "Landing fuel" : "End fuel"}
             </div>
             <WeightInput
-              value={fuelLandingGroups[0]?.value || 0}
+              value={fuelEndGroups[0]?.value || 0}
               onChange={(value) => handleFuelChange("landing", "Main", value)}
               step={50}
+              max={fuelGroups[0]?.maximumQuantity}
             />
           </div>
         </div>
@@ -80,12 +79,12 @@ const AircraftFuel = ({ aircraftType }) => {
               <p>{group.name}</p>
               <WeightInput
                 value={
-                  fuelTakeoffGroups.find(
+                  fuelStartGroups.find(
                     (grp) => grp.abbreviatedName === group.abbreviatedName,
                   )?.value || 0
                 }
                 onChange={(value) =>
-                  handleFuelChange("takeoff", group.abbreviatedName, value)
+                  handleFuelChange("start", group.abbreviatedName, value)
                 }
                 step={50}
               />
@@ -104,12 +103,12 @@ const AircraftFuel = ({ aircraftType }) => {
               <p>{group.name}</p>
               <WeightInput
                 value={
-                  fuelLandingGroups.find(
+                  fuelEndGroups.find(
                     (grp) => grp.abbreviatedName === group.abbreviatedName,
                   )?.value || 0
                 }
                 onChange={(value) =>
-                  handleFuelChange("landing", group.abbreviatedName, value)
+                  handleFuelChange("end", group.abbreviatedName, value)
                 }
                 step={50}
               />

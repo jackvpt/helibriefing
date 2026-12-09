@@ -9,6 +9,8 @@ import WeightsReportRow from "../SubComponents/WeightsReportRow/WeightsReportRow
 
 const WeightsReport = () => {
   // Store
+  const selectedTrip = useSelector((state) => state.weightBalance.selectedTrip)
+
   const aircraftEmptyWeight = useSelector(
     (state) => state.weightBalance.aircraft.weight,
   )
@@ -19,17 +21,17 @@ const WeightsReport = () => {
     (state) => state.weightBalance.emptyEquipped.weight,
   )
   const configurationElementsWeight = useSelector(
-    (state) => state.weightBalance.configurationElements.weight,
+    (state) => state.weightBalance.trips[selectedTrip].configurationElements.weight,
   )
   const zeroFuelWeight = useSelector(
     (state) => state.weightBalance.zeroFuel.weight,
   )
 
-  const takeoffWeight = useSelector(
-    (state) => state.weightBalance.takeoff.weight,
+  const startWeight = useSelector(
+    (state) => state.weightBalance.trips[selectedTrip].startWeight,
   )
-  const landingWeight = useSelector(
-    (state) => state.weightBalance.landing.weight,
+  const endWeight = useSelector(
+    (state) => state.weightBalance.trips[selectedTrip].endWeight,
   )
   return (
     <div className="container__weightsReport">
@@ -64,10 +66,10 @@ const WeightsReport = () => {
       />
 
       {/** Takeoff weight */}
-      <WeightsReportRow label="Takeoff weight:" value={`${takeoffWeight} kg`} />
+      <WeightsReportRow label="Takeoff weight:" value={`${startWeight} kg`} />
 
       {/** Landing weight */}
-      <WeightsReportRow label="Landing weight:" value={`${landingWeight} kg`} />
+      <WeightsReportRow label="Landing weight:" value={`${endWeight} kg`} />
     </div>
   )
 }

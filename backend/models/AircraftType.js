@@ -112,6 +112,7 @@ const fuelMomentsSchema = mongoose.Schema(
       {
         name: { type: String, required: false },
         abbreviatedName: { type: String, required: false },
+        maximumQuantity: { type: Number, required: false },
         rows: {
           type: [fuelMomentRowSchema],
           required: true,

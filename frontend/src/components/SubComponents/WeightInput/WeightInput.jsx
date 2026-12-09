@@ -10,11 +10,26 @@ import { faTrashCan } from "@fortawesome/free-solid-svg-icons"
 
 import { faCaretUp, faCaretDown } from "@fortawesome/free-solid-svg-icons"
 
-const WeightInput = ({ value, onChange, step = 5, min = 0, trash = true }) => {
+const WeightInput = ({
+  value,
+  onChange,
+  step = 5,
+  min = 0,
+  max = null,
+  trash = true,
+}) => {
   const justFocused = useRef(false)
+  const hasMax = max !== null && max !== undefined
 
   const adjust = (delta) => {
-    const next = Math.max(min, Math.round(((value ?? 0) + delta) * 1000) / 1000)
+    const q = (value ?? 0) / step
+    const EPS = 1e-9 // tolérance flottants
+    const target =
+      delta > 0
+        ? (Math.floor(q + EPS) + 1) * step
+        : (Math.ceil(q - EPS) - 1) * step
+    const raw = Math.round(target * 1000) / 1000
+    const next = hasMax ? Math.min(max, Math.max(min, raw)) : Math.max(min, raw)
     onChange(next)
   }
 
@@ -25,6 +40,7 @@ const WeightInput = ({ value, onChange, step = 5, min = 0, trash = true }) => {
           className="container__weightInput--inputBlock--input"
           type="number"
           min={min}
+          max={hasMax ? max : undefined}
           step="any"
           inputMode="decimal"
           value={value && value > 0 ? value : ""}

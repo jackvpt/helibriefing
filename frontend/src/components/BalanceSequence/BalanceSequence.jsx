@@ -106,7 +106,7 @@ const BalanceSequence = () => {
   // Store
   const dispatch = useDispatch()
   const configurationElements = useSelector(
-    (state) => state.weightBalance.configurationElements.elements,
+    (state) => state.weightBalance.trips[0].configurationElements.elements,
   )
   const hoistSequenceFuel = useSelector(
     (state) => state.weightBalance.hoistSequenceFuel,

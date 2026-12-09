@@ -8,13 +8,6 @@
   gap: 1rem;
   flex-wrap: wrap;
 
-  &--configurationAndFuel {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-    gap: 1rem;
-  }
-
   &--configuration {
     display: flex;
     flex-direction: column;
@@ -27,7 +20,7 @@
     gap: 1rem;
     padding: 0.5rem;
     border: 1px solid #376996;
-    min-width:375px;
+    min-width: 375px;
   }
 
   &--balanceSheet {

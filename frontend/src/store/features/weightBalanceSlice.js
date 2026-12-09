@@ -34,12 +34,26 @@ const initialState = {
   /** @type {Object} */
   emptyEquipped: { weight: 0, moments: { longitudinal: 0, lateral: 0 } },
 
-  /** @type {Array<Object>} Plain objects (see ConfigurationElementModel.toPayload). */
-  configurationElements: {
-    elements: [],
-    weight: 0,
-    moments: { longitudinal: 0, lateral: 0 },
-  },
+  // Index of the currently selected trip.
+  selectedTrip: 0,
+
+  trips: [
+    {
+      configurationElements: {
+        elements: [],
+        weight: 0,
+        moments: { longitudinal: 0, lateral: 0 },
+      },
+      fuel: {
+        startGroups: [],
+        startTotal: 0,
+        endGroups: [],
+        endTotal: 0,
+      },
+      startWeight: 0,
+      endWeight: 0,
+    },
+  ],
 
   /** @type {Array<Object>} Configuration elements for hoist steps. */
   hoistStepsConfigurationElements: [
@@ -51,7 +65,7 @@ const initialState = {
   ],
 
   /** @type {Object} Fuel burnt during the hoisting sequence. */
-  hoistSequenceFuel:{
+  hoistSequenceFuel: {
     fuelBurntBefore: 50,
     fuelBurntDuring: 40,
   },
@@ -117,7 +131,7 @@ const weightBalanceSlice = createSlice({
 
     /** Resets the configuration elements to an empty array. */
     resetConfigurationElements: (state) => {
-      state.configurationElements = {
+      state.trips[0].configurationElements = {
         elements: [],
         weight: 0,
         moments: { longitudinal: 0, lateral: 0 },
@@ -132,16 +146,67 @@ const weightBalanceSlice = createSlice({
       recomputeTotals(state)
     },
 
+    /**
+     * Set the selected trip.
+     * @param {import("@reduxjs/toolkit").PayloadAction<number>} action
+     */
+    setSelectedTrip: (state, action) => {
+      state.selectedTrip = action.payload
+    },
+
+    /** Adds a new trip to the trips array, initializing it with configuration elements. */
+    addTrip: (state) => {
+      const referenceTrip = state.trips[0]
+
+      const resetGroups = (groups) =>
+        groups.map(({ abbreviatedName }) => ({ abbreviatedName, value: 0 }))
+
+      state.trips.push({
+        configurationElements: {
+          ...referenceTrip.configurationElements,
+          weight: 0,
+          moments: { longitudinal: 0, lateral: 0 },
+        },
+        fuel: {
+          startGroups: resetGroups(referenceTrip.fuel.startGroups),
+          startTotal: 0,
+          endGroups: resetGroups(referenceTrip.fuel.endGroups),
+          endTotal: 0,
+        },
+      })
+    },
+
+    /** Deletes a trip at the specified index. */
+    deleteTrip: (state, action) => {
+      const index = action.payload
+      if (index >= 0 && index < state.trips.length) {
+        state.trips.splice(index, 1)
+      }
+    },
+
     /** @param {Array<Object>} action.payload - Plain objects, not class instances. */
     setConfigurationElements: (state, action) => {
-      state.configurationElements.elements = action.payload
+      state.trips[0].configurationElements.elements = action.payload
       recomputeTotals(state)
     },
 
     /** @param {{ displayCode: string, weight: number|null }} action.payload */
     updateConfigurationElementWeight: (state, action) => {
-      const { displayCode, weight } = action.payload
-      const element = state.configurationElements.elements.find(
+      const { tripIndex, displayCode, weight } = action.payload
+      if (displayCode === "allItems") {
+        state.trips[tripIndex].configurationElements.elements.forEach(
+          (element) => {
+            element.weight = 0
+            element.moments = computeMoment(element.arm, 0)
+          },
+        )
+        recomputeTotals(state)
+        return
+      }
+
+      const element = state.trips[
+        tripIndex
+      ].configurationElements.elements.find(
         (el) => el.displayCode === displayCode,
       )
       if (element) {
@@ -167,11 +232,11 @@ const weightBalanceSlice = createSlice({
     setFuelGroups: (state, action) => {
       const fuelGroups = action.payload
 
-      state.fuel.takeoffGroups = fuelGroups.map((group) => ({
+      state.trips[0].fuel.startGroups = fuelGroups.map((group) => ({
         abbreviatedName: group.abbreviatedName,
         value: 0,
       }))
-      state.fuel.landingGroups = fuelGroups.map((group) => ({
+      state.trips[0].fuel.endGroups = fuelGroups.map((group) => ({
         abbreviatedName: group.abbreviatedName,
         value: 0,
       }))
@@ -179,22 +244,21 @@ const weightBalanceSlice = createSlice({
 
     /** @param {{ phase: string, group: Object, value: number }} action.payload */
     updateFuelGroups: (state, action) => {
-      const { phase, group, value } = action.payload
+      const { selectedTrip, phase, group, value } = action.payload
 
-      const groupsKey = phase === "takeoff" ? "takeoffGroups" : "landingGroups"
-      const totalKey = phase === "takeoff" ? "takeoffTotal" : "landingTotal"
+      const groupsKey = phase === "start" ? "startGroups" : "endGroups"
+      const totalKey = phase === "start" ? "startTotal" : "endTotal"
 
-      const target = state.fuel[groupsKey].find(
-        (g) => g.abbreviatedName === group,
+      const target = state.trips[selectedTrip].fuel[groupsKey].find(
+        (grp) => grp.abbreviatedName === group,
       )
       if (!target) return
 
       target.value = Number(value) || 0
 
-      state.fuel[totalKey] = state.fuel[groupsKey].reduce(
-        (sum, g) => sum + (g.value || 0),
-        0,
-      )
+      state.trips[selectedTrip].fuel[totalKey] = state.trips[selectedTrip].fuel[
+        groupsKey
+      ].reduce((sum, grp) => sum + (grp.value || 0), 0)
 
       recomputeTotals(state)
     },
@@ -231,7 +295,8 @@ const weightBalanceSlice = createSlice({
  * @param {Object} state - Immer draft of the slice.
  */
 const recomputeTotals = (state) => {
-  const { aircraft, configuration, configurationElements } = state
+  const { aircraft, configuration, selectedTrip } = state
+
   // Aircraft
   const aircraftWeight = aircraft?.weight ?? 0
 
@@ -252,26 +317,28 @@ const recomputeTotals = (state) => {
   }
 
   // Configuration elements
-  state.configurationElements.weight = configurationElements.elements.reduce(
-    (sum, element) => sum + (Number(element.weight) || 0),
-    0,
-  )
+  state.trips[selectedTrip].configurationElements.weight =
+    state.trips[0].configurationElements.elements.reduce(
+      (sum, element) => sum + (Number(element.weight) || 0),
+      0,
+    )
 
-  state.configurationElements.moments = configurationElements.elements.reduce(
-    (sum, element) => ({
-      longitudinal: sum.longitudinal + (element.moments?.longitudinal || 0),
-      lateral: sum.lateral + (element.moments?.lateral || 0),
-    }),
-    {
-      longitudinal: 0,
-      lateral: 0,
-    },
-  )
+  state.trips[selectedTrip].configurationElements.moments =
+    state.trips[selectedTrip].configurationElements.elements.reduce(
+      (sum, element) => ({
+        longitudinal: sum.longitudinal + (element.moments?.longitudinal || 0),
+        lateral: sum.lateral + (element.moments?.lateral || 0),
+      }),
+      {
+        longitudinal: 0,
+        lateral: 0,
+      },
+    )
 
   // Zero fuel
   state.zeroFuel.weight =
     state.emptyEquipped.weight +
-    state.configurationElements.elements.reduce(
+    state.trips[selectedTrip].configurationElements.elements.reduce(
       (sum, element) => sum + (Number(element.weight) || 0),
       0,
     )
@@ -279,10 +346,10 @@ const recomputeTotals = (state) => {
   state.zeroFuel.moments = {
     longitudinal:
       state.emptyEquipped.moments.longitudinal +
-      state.configurationElements.moments.longitudinal,
+      state.trips[selectedTrip].configurationElements.moments.longitudinal,
     lateral:
       state.emptyEquipped.moments.lateral +
-      state.configurationElements.moments.lateral,
+      state.trips[selectedTrip].configurationElements.moments.lateral,
   }
 
   state.zeroFuel.arm = {
@@ -293,11 +360,11 @@ const recomputeTotals = (state) => {
       Math.floor(state.zeroFuel.moments.lateral / state.zeroFuel.weight) || 0,
   }
 
-  // Take-off
-  state.takeoff.weight = state.zeroFuel.weight + state.fuel.takeoffTotal
+  // Start trip weight
+  state.trips[selectedTrip].startWeight = state.zeroFuel.weight + state.trips[selectedTrip].fuel.startTotal
 
-  // Landing
-  state.landing.weight = state.zeroFuel.weight + state.fuel.landingTotal
+  // End trip weight
+  state.trips[selectedTrip].endWeight = state.zeroFuel.weight + state.trips[selectedTrip].fuel.endTotal
 }
 
 // Export actions for dispatch
@@ -307,6 +374,9 @@ export const {
   resetConfigurationElements,
   setConfiguration,
   setConfigurationElements,
+  setSelectedTrip,
+  addTrip,
+  deleteTrip,
   updateConfigurationElementWeight,
   setHoistStepsConfigurationElements,
   setHoistSequenceFuel,
