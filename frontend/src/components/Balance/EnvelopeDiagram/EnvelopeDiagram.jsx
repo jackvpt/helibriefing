@@ -48,9 +48,8 @@ const EnvelopeDiagram = ({
   direction = "longitudinal",
   takeoffCog = null,
   points = [],
-  landingCog = null,
+  endTripCog = null,
 }) => {
-
 
   const clipId = useId().replace(/:/g, "")
   const diagram = envelope?.[direction]
@@ -193,12 +192,12 @@ const EnvelopeDiagram = ({
           )}
 
           {/* Landing point */}
-          {landingCog && (
+          {endTripCog && (
             <g
               className="container__envelopeDiagram--landingPoint"
               style={{
-                "--x": `${x(landingCog.arm)}px`,
-                "--y": `${y(landingCog.weight)}px`,
+                "--x": `${x(endTripCog.arm)}px`,
+                "--y": `${y(endTripCog.weight)}px`,
               }}
             >
               <circle r={LANDING_POINT_SIZE} />

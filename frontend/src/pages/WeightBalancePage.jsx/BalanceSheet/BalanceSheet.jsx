@@ -5,12 +5,13 @@ import "./BalanceSheet.scss"
 import { useSelector } from "react-redux"
 
 // Components
-import BalanceSheetRow from "../SubComponents/BalanceSheetRow/BalanceSheetRow"
+import BalanceSheetRow from "../../../components/SubComponents/BalanceSheetRow/BalanceSheetRow"
 
 const BalanceSheet = () => {
   // Store
+  const selectedTrip = useSelector((state) => state.weightBalance.selectedTrip)
   const weightBalance = useSelector((state) => state.weightBalance)
-  const elements = weightBalance.trips[0].configurationElements.elements
+  const elements = weightBalance.trips[selectedTrip].configurationElements.elements
 
   return (
     <div className="container__balanceSheet">

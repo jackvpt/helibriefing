@@ -159,15 +159,17 @@
 
       .buttonClear {
         background-color: orange;
+
         &:hover {
-          background-color: darken(orange, 10%);
+          background-color: darken-custom(orange);
         }
       }
 
       .buttonDispatch {
         background-color: green;
+
         &:hover {
-          background-color: darken(green, 10%);
+          background-color: darken-custom(green);
         }
       }
     }
