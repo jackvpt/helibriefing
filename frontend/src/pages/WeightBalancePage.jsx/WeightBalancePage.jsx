@@ -164,20 +164,6 @@ const WeightBalancePage = () => {
 
   const trips = useSelector((state) => state.weightBalance.trips)
 
-  const zeroFuelWeight = useSelector(
-    (state) => state.weightBalance.zeroFuel.weight,
-  )
-  const zeroFuelMoments = useSelector(
-    (state) => state.weightBalance.zeroFuel.moments,
-  )
-
-  const takeoffFuelGroups = useSelector(
-    (state) => state.weightBalance.fuel.takeoffGroups,
-  )
-  const landingFuelGroups = useSelector(
-    (state) => state.weightBalance.fuel.landingGroups,
-  )
-
   const aircraftType = aircraftTypes?.find(
     (type) => type.name === selectedAircraft?.aircraftType,
   )
@@ -198,20 +184,8 @@ const WeightBalancePage = () => {
       aircraftType,
       trips,
       emptyEquipped,
-      zeroFuelWeight,
-      zeroFuelMoments,
-      takeoffFuelGroups,
-      landingFuelGroups,
     })
-  }, [
-    aircraftType,
-    trips,
-    emptyEquipped,
-    zeroFuelWeight,
-    zeroFuelMoments,
-    takeoffFuelGroups,
-    landingFuelGroups,
-  ])
+  }, [aircraftType, trips, emptyEquipped])
 
   if (!selectedConfiguration || !tripCog) {
     return null
@@ -230,9 +204,6 @@ const WeightBalancePage = () => {
         <TripsTabs />
       </div>
 
-      <div className="container__weightBalancePage--balanceSheet">
-        <BalanceSheet />
-      </div>
 
       <div className="container__weightBalancePage--envelopes">
         {/** Longitudinal Envelope */}

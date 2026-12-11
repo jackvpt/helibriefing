@@ -4,13 +4,11 @@
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
-  border: 1px solid #376996;
 
   &--header {
     display: flex;
     justify-content: flex-start;
     width: 100%;
-    background-color: $primary-color-4;
     color: $text-color-2;
 
     &--tabs {
@@ -26,12 +24,14 @@
         align-items: center;
         width: 100%;
         padding: 0.5rem 0;
-        border: 1px solid $text-color-2;
+        border: 1px solid $primary-color-4;
+        background-color: $primary-color-4;
+
         transition: background-color 0.2s ease;
         cursor: pointer;
 
         &:hover {
-          background-color: $primary-color-1;
+          background-color: $primary-color-3;
         }
 
         h2 {
@@ -52,8 +52,29 @@
         }
       }
 
+      &--hoistSequenceTab {
+        display: flex;
+        flex-direction: row;
+        justify-content: center;
+        align-items: center;
+        padding: 0.25rem;
+        height:100%;
+        cursor: pointer;
+
+        &:hover {
+          background-color: $primary-color-3;
+        }
+      }
+
       .tabActive {
         background-color: $primary-color-1;
+        border:1px solid $text-color-2;
+      }
+
+      .hoist-icon {
+        width: 24px;
+        height: 24px;
+
       }
     }
 
@@ -67,7 +88,7 @@
         cursor: pointer;
 
         &:hover:not(.iconDisabled) {
-          color: $primary-color-1;
+          color: $primary-color-4;
         }
 
         &.iconDisabled {

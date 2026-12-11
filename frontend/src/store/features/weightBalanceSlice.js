@@ -41,6 +41,9 @@ const initialState = {
   // Index of the currently selected trip.
   selectedTrip: 0,
 
+  // Index of the currently selected hoist sequence.
+  selectedHoistSequence: null,
+
   trips: [
     {
       configurationElements: {
@@ -72,6 +75,7 @@ const initialState = {
     },
   ],
 
+  hoistSequences: [],
   /** @type {Array<Object>} Configuration elements for hoist steps. */
   hoistStepsConfigurationElements: [
     {
@@ -140,6 +144,12 @@ const weightBalanceSlice = createSlice({
      */
     setSelectedTrip: (state, action) => {
       state.selectedTrip = action.payload
+      state.selectedHoistSequence = null
+    },
+
+    setSelectedHoistSequence: (state, action) => {
+      state.selectedHoistSequence = action.payload
+      state.selectedTrip = null
     },
 
     /** Adds a new trip to the trips array, initializing it with configuration elements. */
@@ -178,6 +188,12 @@ const weightBalanceSlice = createSlice({
         end: { weight: 0, moments: { longitudinal: 0, lateral: 0 } },
       })
 
+      // Add hoist sequence
+      state.hoistSequences.push({
+        active: false,
+        tripBefore: state.selectedTrip,
+      })
+
       recomputeTotals(state)
       state.selectedTrip = state.trips.length - 1
     },
@@ -188,6 +204,11 @@ const weightBalanceSlice = createSlice({
       if (index >= 0 && index < state.trips.length) {
         state.trips.splice(index, 1)
       }
+
+      // Delete hoist sequence
+      state.hoistSequences = state.hoistSequences.filter(
+        (sequence) => sequence.tripBefore !== index - 1,
+      )
     },
 
     /** @param {Array<Object>} action.payload - Plain objects, not class instances. */
@@ -372,6 +393,7 @@ export const {
   setConfiguration,
   setConfigurationElements,
   setSelectedTrip,
+  setSelectedHoistSequence,
   addTrip,
   deleteTrip,
   updateStartTripArms,
