@@ -3,16 +3,17 @@ import "./WeightBalancePage.scss"
 
 // React
 import { useMemo } from "react"
-import { useSelector } from "react-redux"
 
 // Hooks
 import { useGetConfigurationsByAircraftType } from "../../hooks/useConfigurations"
 import { useGetAllAircraftTypes } from "../../hooks/useAircraftTypes"
 
+// Store
+import { useSelector } from "react-redux"
+
 // Components
 import EnvelopeDiagram from "../../components/Balance/EnvelopeDiagram/EnvelopeDiagram"
 import BalanceSheet from "./BalanceSheet/BalanceSheet"
-import BalanceSequence from "../../components/BalanceSequence/BalanceSequence"
 import TripsTabs from "./TripsTabs/TripsTabs"
 
 // Utils
@@ -62,10 +63,11 @@ const getFuelMomemts = (fuelMomentsGroups, groupAbbreviatedName, fuelMass) => {
 const computeTripsCog = ({ emptyEquipped, aircraftType, trips }) => {
   let cogLongitudinalPoints = []
   let cogLateralPoints = []
-  let startTripPoints = []
-  let endTripPoints = []
+  let startTripsPoints = []
+  let endTripsPoints = []
 
-  for (const trip of trips) {
+  for (const [index, trip] of trips.entries()) {
+    const isLastTrip = index === trips.length - 1
     // Get payload weight and moments
     const payloadWeight = trip.configurationElements.weight
     const payloadMoments = trip.configurationElements.moments
@@ -74,9 +76,12 @@ const computeTripsCog = ({ emptyEquipped, aircraftType, trips }) => {
 
     let fuelGroups = trip.fuel.startGroups
 
+    let startPointFound = false
     let endPointFound = false
 
-    while (fuelWeight >= 0) {
+    const endfuel = isLastTrip ? 0 : trip.fuel.endTotal
+
+    while (fuelWeight >= endfuel) {
       let fuelMoments = { longitudinal: 0, lateral: 0 }
 
       fuelGroups.map(({ abbreviatedName, value }) => {
@@ -116,13 +121,14 @@ const computeTripsCog = ({ emptyEquipped, aircraftType, trips }) => {
       cogLateralPoints.push({ arm: calculatedCog.arm.lateral, weight })
 
       // Get fuel weight and moments at the start of the trip
-      if (fuelWeight === trip.fuel.startTotal) {
-        startTripPoints.push(calculatedCog)
+      if (fuelWeight >= trip.fuel.startTotal && !startPointFound) {
+        startTripsPoints.push(calculatedCog)
+        startPointFound = true
       }
 
       // Get fuel weight and moments at the end of the trip
       if (fuelWeight <= trip.fuel.endTotal && !endPointFound) {
-        endTripPoints.push(calculatedCog)
+        endTripsPoints.push(calculatedCog)
         endPointFound = true
       }
 
@@ -138,8 +144,8 @@ const computeTripsCog = ({ emptyEquipped, aircraftType, trips }) => {
   return {
     cogLongitudinalPoints,
     cogLateralPoints,
-    startTripPoints,
-    endTripPoints,
+    startTripsPoints,
+    endTripsPoints,
   }
 }
 
@@ -148,7 +154,6 @@ const WeightBalancePage = () => {
   const { data: aircraftTypes } = useGetAllAircraftTypes({ enabled: true })
 
   // Store
-
   const selectedAircraft = useSelector(
     (state) => state.settings.selectedAircraft,
   )
@@ -212,12 +217,21 @@ const WeightBalancePage = () => {
     return null
   }
 
-  const { cogLongitudinalPoints, cogLateralPoints, endTripPoints } = tripCog
+  const {
+    cogLongitudinalPoints,
+    cogLateralPoints,
+    startTripsPoints,
+    endTripsPoints,
+  } = tripCog
 
   return (
     <section className="container__weightBalancePage">
       <div className="container__weightBalancePage--configuration">
         <TripsTabs />
+      </div>
+
+      <div className="container__weightBalancePage--balanceSheet">
+        <BalanceSheet />
       </div>
 
       <div className="container__weightBalancePage--envelopes">
@@ -226,12 +240,9 @@ const WeightBalancePage = () => {
           aircraftType={aircraftType}
           envelope={envelope}
           direction="longitudinal"
-          takeoffCog={cogLongitudinalPoints[0]}
+          startTripsPoints={startTripsPoints}
           points={cogLongitudinalPoints}
-          endTripCog={{
-            weight: endTripPoints[0].weight,
-            arm: endTripPoints[0].arm.longitudinal,
-          }}
+          endTripsPoints={endTripsPoints}
         />
 
         {/** Lateral Envelope */}
@@ -239,21 +250,14 @@ const WeightBalancePage = () => {
           aircraftType={aircraftType}
           envelope={envelope}
           direction="lateral"
-          takeoffCog={cogLateralPoints[0]}
+          startTripsPoints={startTripsPoints}
           points={cogLateralPoints}
-          endTripCog={{
-            weight: endTripPoints[0].weight,
-            arm: endTripPoints[0].arm.lateral,
-          }}
+          endTripsPoints={endTripsPoints}
         />
       </div>
 
       <div className="container__weightBalancePage--sequence">
         {/* <BalanceSequence /> */}
-      </div>
-
-      <div className="container__weightBalancePage--balanceSheet">
-        <BalanceSheet />
       </div>
     </section>
   )

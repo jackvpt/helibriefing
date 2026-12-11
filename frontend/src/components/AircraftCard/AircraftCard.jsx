@@ -10,8 +10,7 @@ import {
   setSelectedAircraftRegistration,
   setSelectedAircraftType,
 } from "../../store/features/settingsSlice"
-import { setAircraft } from "../../store/features/weightBalanceSlice"
-import { setFuelGroups } from "../../store/features/weightBalanceSlice"
+import { setAircraft, setFuelGroups } from "../../store/features/weightBalanceSlice"
 
 const AircraftCard = ({ aircraft }) => {
   // Data from hooks

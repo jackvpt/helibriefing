@@ -26,7 +26,11 @@ import { createSlice } from "@reduxjs/toolkit"
  */
 const initialState = {
   /** @type {Aircraft | null} */
-  aircraft: { weight: 0, moments: { longitudinal: 0, lateral: 0 } },
+  aircraft: {
+    weight: 0,
+    moments: { longitudinal: 0, lateral: 0 },
+    fuelMoments: {},
+  },
 
   /** @type {Object} */
   configuration: { weight: 0, moments: { longitudinal: 0, lateral: 0 } },
@@ -50,8 +54,21 @@ const initialState = {
         endGroups: [],
         endTotal: 0,
       },
-      startWeight: 0,
-      endWeight: 0,
+      start: {
+        weight: 0,
+        arm: { longitudinal: 0, lateral: 0 },
+        moments: { longitudinal: 0, lateral: 0 },
+      },
+      end: {
+        weight: 0,
+        arm: { longitudinal: 0, lateral: 0 },
+        moments: { longitudinal: 0, lateral: 0 },
+      },
+      zeroFuel: {
+        weight: 0,
+        arm: { longitudinal: 0, lateral: 0 },
+        moments: { longitudinal: 0, lateral: 0 },
+      },
     },
   ],
 
@@ -68,35 +85,6 @@ const initialState = {
   hoistSequenceFuel: {
     fuelBurntBefore: 50,
     fuelBurntDuring: 40,
-  },
-
-  /** @type {Object} */
-  zeroFuel: {
-    weight: 0,
-    arm: { longitudinal: 0, lateral: 0 },
-    moments: { longitudinal: 0, lateral: 0 },
-  },
-
-  /** @type {Object} Fuel weights for takeoff and landing. */
-  fuel: {
-    takeoffGroups: [],
-    takeoffTotal: 0,
-    landingGroups: [],
-    landingTotal: 0,
-  },
-
-  /** @type {Object} */
-  takeoff: {
-    weight: 0,
-    arm: { longitudinal: 0, lateral: 0 },
-    moments: { longitudinal: 0, lateral: 0 },
-  },
-
-  /** @type {Object} */
-  landing: {
-    weight: 0,
-    arm: { longitudinal: 0, lateral: 0 },
-    moments: { longitudinal: 0, lateral: 0 },
   },
 }
 
@@ -158,22 +146,40 @@ const weightBalanceSlice = createSlice({
     addTrip: (state) => {
       const referenceTrip = state.trips[0]
 
+      const resetElements = referenceTrip.configurationElements.elements.map(
+        (element) => ({
+          ...element,
+          weight: 0,
+          moments: { longitudinal: 0, lateral: 0 },
+        }),
+      )
+
       const resetGroups = (groups) =>
         groups.map(({ abbreviatedName }) => ({ abbreviatedName, value: 0 }))
 
       state.trips.push({
         configurationElements: {
-          ...referenceTrip.configurationElements,
+          elements: resetElements,
           weight: 0,
           moments: { longitudinal: 0, lateral: 0 },
         },
         fuel: {
-          startGroups: resetGroups(referenceTrip.fuel.startGroups),
-          startTotal: 0,
+          startGroups: state.trips[state.trips.length - 1].fuel.endGroups,
+          startTotal: state.trips[state.trips.length - 1].fuel.endTotal,
           endGroups: resetGroups(referenceTrip.fuel.endGroups),
           endTotal: 0,
         },
+        zeroFuel: {
+          weight: 0,
+          arm: { longitudinal: 0, lateral: 0 },
+          moments: { longitudinal: 0, lateral: 0 },
+        },
+        start: { weight: 0, moments: { longitudinal: 0, lateral: 0 } },
+        end: { weight: 0, moments: { longitudinal: 0, lateral: 0 } },
       })
+
+      recomputeTotals(state)
+      state.selectedTrip = state.trips.length - 1
     },
 
     /** Deletes a trip at the specified index. */
@@ -240,6 +246,9 @@ const weightBalanceSlice = createSlice({
         abbreviatedName: group.abbreviatedName,
         value: 0,
       }))
+
+      // Get fuel moments table
+      state.aircraft.fuelMoments = action.payload
     },
 
     /** @param {{ phase: string, group: Object, value: number }} action.payload */
@@ -261,30 +270,6 @@ const weightBalanceSlice = createSlice({
       ].reduce((sum, grp) => sum + (grp.value || 0), 0)
 
       recomputeTotals(state)
-    },
-
-    updateTakeoffArm: (state, action) => {
-      const { arm } = action.payload
-      state.takeoff.arm = {
-        longitudinal: Math.floor(arm.longitudinal) || 0,
-        lateral: Math.floor(arm.lateral) || 0,
-      }
-      state.takeoff.moments = {
-        longitudinal: Math.floor(arm.longitudinal * state.takeoff.weight),
-        lateral: Math.floor(arm.lateral * state.takeoff.weight),
-      }
-    },
-
-    updateLandingArm: (state, action) => {
-      const { arm } = action.payload
-      state.landing.arm = {
-        longitudinal: Math.floor(arm.longitudinal) || 0,
-        lateral: Math.floor(arm.lateral) || 0,
-      }
-      state.landing.moments = {
-        longitudinal: Math.floor(arm.longitudinal * state.landing.weight),
-        lateral: Math.floor(arm.lateral * state.landing.weight),
-      }
     },
   },
 })
@@ -317,33 +302,36 @@ const recomputeTotals = (state) => {
   }
 
   // Configuration elements
-  state.trips[selectedTrip].configurationElements.weight =
-    state.trips[0].configurationElements.elements.reduce(
-      (sum, element) => sum + (Number(element.weight) || 0),
-      0,
-    )
+  state.trips[selectedTrip].configurationElements.weight = state.trips[
+    selectedTrip
+  ].configurationElements.elements.reduce(
+    (sum, element) => sum + (Number(element.weight) || 0),
+    0,
+  )
 
-  state.trips[selectedTrip].configurationElements.moments =
-    state.trips[selectedTrip].configurationElements.elements.reduce(
-      (sum, element) => ({
-        longitudinal: sum.longitudinal + (element.moments?.longitudinal || 0),
-        lateral: sum.lateral + (element.moments?.lateral || 0),
-      }),
-      {
-        longitudinal: 0,
-        lateral: 0,
-      },
-    )
+  state.trips[selectedTrip].configurationElements.moments = state.trips[
+    selectedTrip
+  ].configurationElements.elements.reduce(
+    (sum, element) => ({
+      longitudinal: sum.longitudinal + (element.moments?.longitudinal || 0),
+      lateral: sum.lateral + (element.moments?.lateral || 0),
+    }),
+    {
+      longitudinal: 0,
+      lateral: 0,
+    },
+  )
 
   // Zero fuel
-  state.zeroFuel.weight =
+
+  state.trips[selectedTrip].zeroFuel.weight =
     state.emptyEquipped.weight +
     state.trips[selectedTrip].configurationElements.elements.reduce(
       (sum, element) => sum + (Number(element.weight) || 0),
       0,
     )
 
-  state.zeroFuel.moments = {
+  state.trips[selectedTrip].zeroFuel.moments = {
     longitudinal:
       state.emptyEquipped.moments.longitudinal +
       state.trips[selectedTrip].configurationElements.moments.longitudinal,
@@ -352,19 +340,28 @@ const recomputeTotals = (state) => {
       state.trips[selectedTrip].configurationElements.moments.lateral,
   }
 
-  state.zeroFuel.arm = {
+  state.trips[selectedTrip].zeroFuel.arm = {
     longitudinal:
-      Math.floor(state.zeroFuel.moments.longitudinal / state.zeroFuel.weight) ||
-      0,
+      Math.floor(
+        state.trips[selectedTrip].zeroFuel.moments.longitudinal /
+          state.trips[selectedTrip].zeroFuel.weight,
+      ) || 0,
     lateral:
-      Math.floor(state.zeroFuel.moments.lateral / state.zeroFuel.weight) || 0,
+      Math.floor(
+        state.trips[selectedTrip].zeroFuel.moments.lateral /
+          state.trips[selectedTrip].zeroFuel.weight,
+      ) || 0,
   }
 
   // Start trip weight
-  state.trips[selectedTrip].startWeight = state.zeroFuel.weight + state.trips[selectedTrip].fuel.startTotal
+  state.trips[selectedTrip].start.weight =
+    state.trips[selectedTrip].zeroFuel.weight +
+    state.trips[selectedTrip].fuel.startTotal
 
   // End trip weight
-  state.trips[selectedTrip].endWeight = state.zeroFuel.weight + state.trips[selectedTrip].fuel.endTotal
+  state.trips[selectedTrip].end.weight =
+    state.trips[selectedTrip].zeroFuel.weight +
+    state.trips[selectedTrip].fuel.endTotal
 }
 
 // Export actions for dispatch
@@ -377,6 +374,7 @@ export const {
   setSelectedTrip,
   addTrip,
   deleteTrip,
+  updateStartTripArms,
   updateConfigurationElementWeight,
   setHoistStepsConfigurationElements,
   setHoistSequenceFuel,

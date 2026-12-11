@@ -16,6 +16,7 @@ const WeightInput = ({
   step = 5,
   min = 0,
   max = null,
+  emptyIfZero=true,
   trash = true,
 }) => {
   const justFocused = useRef(false)
@@ -43,7 +44,7 @@ const WeightInput = ({
           max={hasMax ? max : undefined}
           step="any"
           inputMode="decimal"
-          value={value && value > 0 ? value : ""}
+          value={emptyIfZero && (!value || value <= 0) ? "" : value}
           onChange={(e) =>
             onChange(e.target.value === "" ? null : Number(e.target.value))
           }

@@ -1,3 +1,35 @@
+export const getFuelMoments = (
+  fuelMomentsTable,
+  abbreviatedName,
+  fuelValue,
+) => {
+  const table = fuelMomentsTable.find(
+    (entry) => entry.abbreviatedName === abbreviatedName,
+  )
+
+  const fuelMoments = {
+    longitudinal: table.rows.map(({ mass, moment }) => ({
+      value: mass,
+      moment: moment.longitudinal,
+    })),
+    lateral: table.rows.map(({ mass, moment }) => ({
+      value: mass,
+      moment: moment.lateral,
+    })),
+  }
+
+  const momentLongitudinal = interpolateMoment(
+    fuelMoments.longitudinal,
+    fuelValue,
+  )
+  const momentLateral = interpolateMoment(fuelMoments.lateral, fuelValue)
+
+  return {
+    longitudinal: momentLongitudinal,
+    lateral: momentLateral,
+  }
+}
+
 export const interpolateMoment = (table, value) => {
   // Origin point (0,0) is added to the table to handle the case where value is 0
   const points = [{ value: 0, moment: 0 }, ...table]

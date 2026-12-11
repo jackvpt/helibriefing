@@ -7,8 +7,8 @@ import { useId } from "react"
 // Models
 import { isPointInPolygon } from "../../../models/AircraftTypeModel"
 
-const WIDTH = 640
-const HEIGHT = 420
+const WIDTH = 600
+const HEIGHT = 350
 const MARGIN = { top: 20, right: 24, bottom: 56, left: 72 }
 const TAKEOFF_POINT_SIZE = 6
 const LANDING_POINT_SIZE = 4
@@ -46,11 +46,10 @@ const EnvelopeDiagram = ({
   aircraftType,
   envelope,
   direction = "longitudinal",
-  takeoffCog = null,
+  startTripsPoints = [],
   points = [],
-  endTripCog = null,
+  endTripsPoints = [],
 }) => {
-
   const clipId = useId().replace(/:/g, "")
   const diagram = envelope?.[direction]
   if (!diagram) return <p>No {direction} diagram for this envelope.</p>
@@ -70,7 +69,10 @@ const EnvelopeDiagram = ({
 
   const path =
     diagram.points
-      .map((point, i) => `${i === 0 ? "M" : "L"}${x(point.arm)},${y(point.weight)}`)
+      .map(
+        (point, i) =>
+          `${i === 0 ? "M" : "L"}${x(point.arm)},${y(point.weight)}`,
+      )
       .join(" ") + " Z"
 
   const checkedPoints = points.map((point) => ({
@@ -178,31 +180,45 @@ const EnvelopeDiagram = ({
             />
           ))}
 
-          {/* Take off point */}
-          {takeoffCog && (
-            <g
-              className="container__envelopeDiagram--takeoffPoint"
-              style={{
-                "--x": `${x(takeoffCog.arm)}px`,
-                "--y": `${y(takeoffCog.weight)}px`,
-              }}
-            >
-              <circle r={TAKEOFF_POINT_SIZE} />
-            </g>
-          )}
+          {/* End point */}
+          {endTripsPoints.map((endStripPoint, index) => {
+            const arm =
+              direction === "longitudinal"
+                ? endStripPoint.arm.longitudinal
+                : endStripPoint.arm.lateral
+            return (
+              <g
+                className="container__envelopeDiagram--endPoint"
+                key={index}
+                style={{
+                  "--x": `${x(arm)}px`,
+                  "--y": `${y(endStripPoint.weight)}px`,
+                }}
+              >
+                <circle r={LANDING_POINT_SIZE} />
+              </g>
+            )
+          })}
 
-          {/* Landing point */}
-          {endTripCog && (
-            <g
-              className="container__envelopeDiagram--landingPoint"
-              style={{
-                "--x": `${x(endTripCog.arm)}px`,
-                "--y": `${y(endTripCog.weight)}px`,
-              }}
-            >
-              <circle r={LANDING_POINT_SIZE} />
-            </g>
-          )}
+          {/* Start points */}
+          {startTripsPoints.map((startTripPoint, index) => {
+            const arm =
+              direction === "longitudinal"
+                ? startTripPoint.arm.longitudinal
+                : startTripPoint.arm.lateral
+            return (
+              <g
+                className="container__envelopeDiagram--startPoint"
+                key={index}
+                style={{
+                  "--x": `${x(arm)}px`,
+                  "--y": `${y(startTripPoint.weight)}px`,
+                }}
+              >
+                <circle r={TAKEOFF_POINT_SIZE} />
+              </g>
+            )
+          })}
         </g>
       )}
 

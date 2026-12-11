@@ -50,6 +50,7 @@ const AircraftFuel = ({ aircraftType }) => {
               value={fuelStartGroups[0]?.value || 0}
               onChange={(value) => handleFuelChange("start", "Main", value)}
               step={50}
+              emptyIfZero={false}
               max={fuelGroups[0]?.maximumQuantity}
             />
           </div>
@@ -61,6 +62,7 @@ const AircraftFuel = ({ aircraftType }) => {
               value={fuelEndGroups[0]?.value || 0}
               onChange={(value) => handleFuelChange("landing", "Main", value)}
               step={50}
+              emptyIfZero={false}
               max={fuelGroups[0]?.maximumQuantity}
             />
           </div>

@@ -7,11 +7,62 @@ import { useSelector } from "react-redux"
 // Components
 import BalanceSheetRow from "../../../components/SubComponents/BalanceSheetRow/BalanceSheetRow"
 
+// Utils
+import { getFuelMoments } from "../../../utils/calculations"
+
 const BalanceSheet = () => {
   // Store
-  const selectedTrip = useSelector((state) => state.weightBalance.selectedTrip)
+
   const weightBalance = useSelector((state) => state.weightBalance)
-  const elements = weightBalance.trips[selectedTrip].configurationElements.elements
+  const selectedTrip = weightBalance.selectedTrip
+  const nbTrips = weightBalance.trips.length
+  const elements =
+    weightBalance.trips[selectedTrip].configurationElements.elements
+  const fuelMomentsTable = weightBalance.aircraft.fuelMoments
+  const startFuelGroups = weightBalance.trips[selectedTrip].fuel.startGroups
+  const endFuelGroups = weightBalance.trips[selectedTrip].fuel.endGroups
+
+  // Local data
+  const sumFuelMoments = (groups) =>
+    groups.reduce(
+      (acc, { abbreviatedName, value }) => {
+        const moments = getFuelMoments(fuelMomentsTable, abbreviatedName, value)
+        return {
+          longitudinal: acc.longitudinal + (moments?.longitudinal || 0),
+          lateral: acc.lateral + (moments?.lateral || 0),
+        }
+      },
+      { longitudinal: 0, lateral: 0 },
+    )
+
+  const startFuelMoments = sumFuelMoments(startFuelGroups)
+  const endFuelMoments = sumFuelMoments(endFuelGroups)
+
+  const startTripMomentLongitudinal =
+    weightBalance.trips[selectedTrip].zeroFuel.moments.longitudinal +
+    startFuelMoments.longitudinal
+
+  const startTripMomentLateral =
+    weightBalance.trips[selectedTrip].zeroFuel.moments.lateral +
+    startFuelMoments.lateral
+
+  const endTripMomentLongitudinal =
+    weightBalance.trips[selectedTrip].zeroFuel.moments.longitudinal +
+    endFuelMoments.longitudinal
+  const endTripMomentLateral =
+    weightBalance.trips[selectedTrip].zeroFuel.moments.lateral +
+    endFuelMoments.lateral
+
+  const startTripWeight =
+    weightBalance.trips[selectedTrip].start.weight 
+  const endTripWeight =
+    weightBalance.trips[selectedTrip].end.weight 
+
+  const startTripCogLongitudinal =Math.floor(startTripMomentLongitudinal / startTripWeight)
+  const startTripCogLateral = Math.floor(startTripMomentLateral / startTripWeight)
+
+  const endTripCogLongitudinal = Math.floor(endTripMomentLongitudinal / endTripWeight)
+  const endTripCogLateral = Math.floor(endTripMomentLateral / endTripWeight)
 
   return (
     <div className="container__balanceSheet">
@@ -65,33 +116,39 @@ const BalanceSheet = () => {
       <BalanceSheetRow
         category="total"
         item="Zero fuel"
-        weight={weightBalance.zeroFuel.weight}
-        armLongitudinal={weightBalance.zeroFuel.arm.longitudinal}
-        momentLongitudinal={weightBalance.zeroFuel.moments.longitudinal}
-        armLateral={weightBalance.zeroFuel.arm.lateral}
-        momentLateral={weightBalance.zeroFuel.moments.lateral}
+        weight={weightBalance.trips[selectedTrip].zeroFuel.weight}
+        armLongitudinal={
+          weightBalance.trips[selectedTrip].zeroFuel.arm.longitudinal
+        }
+        momentLongitudinal={
+          weightBalance.trips[selectedTrip].zeroFuel.moments.longitudinal
+        }
+        armLateral={weightBalance.trips[selectedTrip].zeroFuel.arm.lateral}
+        momentLateral={
+          weightBalance.trips[selectedTrip].zeroFuel.moments.lateral
+        }
       />
 
-      {/* Take-off */}
+      {/* Trip start */}
       <BalanceSheetRow
         category="total"
-        item="Take-off"
-        weight={weightBalance.takeoff.weight}
-        armLongitudinal={weightBalance.takeoff.arm.longitudinal}
-        momentLongitudinal={weightBalance.takeoff.moments.longitudinal}
-        armLateral={weightBalance.takeoff.arm.lateral}
-        momentLateral={weightBalance.takeoff.moments.lateral}
+        item={selectedTrip === 0 ? "Take-off" : `Trip start`}
+        weight={startTripWeight}
+        momentLongitudinal={startTripMomentLongitudinal}
+        armLongitudinal={startTripCogLongitudinal}
+        armLateral={startTripCogLateral}
+        momentLateral={startTripMomentLateral}
       />
-      
-      {/* Landing */}
+
+      {/* Trip end */}
       <BalanceSheetRow
         category="total"
-        item="Landing"
-        weight={weightBalance.landing.weight}
-        armLongitudinal={weightBalance.landing.arm.longitudinal}
-        momentLongitudinal={weightBalance.landing.moments.longitudinal}
-        armLateral={weightBalance.landing.arm.lateral}
-        momentLateral={weightBalance.landing.moments.lateral}
+        item={selectedTrip === nbTrips - 1 ? "Landing" : `Trip end`}
+        weight={endTripWeight}
+        armLongitudinal={endTripCogLongitudinal}
+        momentLongitudinal={endTripMomentLongitudinal}
+        armLateral={endTripCogLateral}
+        momentLateral={endTripMomentLateral}
       />
     </div>
   )
