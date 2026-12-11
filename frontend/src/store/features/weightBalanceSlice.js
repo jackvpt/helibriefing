@@ -41,9 +41,6 @@ const initialState = {
   // Index of the currently selected trip.
   selectedTrip: 0,
 
-  // Index of the currently selected hoist sequence.
-  selectedHoistSequence: null,
-
   trips: [
     {
       configurationElements: {
@@ -75,7 +72,9 @@ const initialState = {
     },
   ],
 
+  // Array of hoist sequences, each representing a step in the hoisting process.
   hoistSequences: [],
+
   /** @type {Array<Object>} Configuration elements for hoist steps. */
   hoistStepsConfigurationElements: [
     {
@@ -144,12 +143,11 @@ const weightBalanceSlice = createSlice({
      */
     setSelectedTrip: (state, action) => {
       state.selectedTrip = action.payload
-      state.selectedHoistSequence = null
     },
 
-    setSelectedHoistSequence: (state, action) => {
-      state.selectedHoistSequence = action.payload
-      state.selectedTrip = null
+    toggleHoistSequence: (state, action) => {
+      const index = action.payload
+      state.hoistSequences[index].active = !state.hoistSequences[index].active
     },
 
     /** Adds a new trip to the trips array, initializing it with configuration elements. */
@@ -393,7 +391,7 @@ export const {
   setConfiguration,
   setConfigurationElements,
   setSelectedTrip,
-  setSelectedHoistSequence,
+  toggleHoistSequence,
   addTrip,
   deleteTrip,
   updateStartTripArms,

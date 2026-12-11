@@ -24,13 +24,15 @@
         align-items: center;
         width: 100%;
         padding: 0.5rem 0;
-        border: 1px solid $primary-color-4;
+        border: 1px solid $primary-color-6;
         background-color: $primary-color-4;
 
         transition: background-color 0.2s ease;
         cursor: pointer;
 
-        &:hover {
+        &:hover:not(
+            :has(.container__tripsTabs--header--tabs--tab--hoistSequence:hover)
+          ) {
           background-color: $primary-color-3;
         }
 
@@ -40,9 +42,9 @@
           width: 100%;
         }
 
-        &--icon {
+        &--trashIcon {
           position: absolute;
-          right: 0.5rem;
+          right: 36px;
           cursor: pointer;
           transition: color 0.2s ease;
 
@@ -50,31 +52,64 @@
             color: red;
           }
         }
-      }
 
-      &--hoistSequenceTab {
-        display: flex;
-        flex-direction: row;
-        justify-content: center;
-        align-items: center;
-        padding: 0.25rem;
-        height:100%;
-        cursor: pointer;
+        &--hoistSequence {
+          position: absolute;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          right: -24px;
+          cursor: pointer;
+          z-index: 1;
+          padding: 0 12px;
+          background-color: $secondary-color-5;
+          border: 1px solid $text-color-2;
+          border-radius: 8px;
+          transition: background-color 0.2s ease;
 
-        &:hover {
-          background-color: $primary-color-3;
+          &:hover {
+            background-color: $primary-color-3;
+
+            .hoistIcon {
+              color: $primary-color-3;
+            }
+          }
+          .hoistIcon {
+            width: 24px;
+            height: 24px;
+            color: $secondary-color-5;
+            transition: color 0.2s ease;
+          }
+
+          &.hoistSequence-active {
+            background-color: $secondary-color-7;
+
+            .hoistIcon {
+              color: $secondary-color-7;
+            }
+
+            &:hover {
+              background-color: $primary-color-3;
+
+              .hoistIcon {
+                color: $primary-color-3;
+              }
+            }
+          }
+
+          &.hoistSequence-issue {
+            background-color: orange;
+
+            .hoistIcon {
+              color: orange;
+            }
+          }
         }
       }
 
-      .tabActive {
+      .tab-active {
         background-color: $primary-color-1;
-        border:1px solid $text-color-2;
-      }
-
-      .hoist-icon {
-        width: 24px;
-        height: 24px;
-
+        border: 1px solid $text-color-2;
       }
     }
 

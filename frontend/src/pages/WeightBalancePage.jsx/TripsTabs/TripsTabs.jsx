@@ -12,7 +12,7 @@ import {
   setSelectedTrip,
   addTrip,
   deleteTrip,
-  setSelectedHoistSequence,
+  toggleHoistSequence,
 } from "../../../store/features/weightBalanceSlice"
 
 // FontAwesome
@@ -38,7 +38,6 @@ const TripsTabs = () => {
   const weightBalance = useSelector((state) => state.weightBalance)
   const nbTrips = weightBalance.trips.length
   const selectedTrip = weightBalance.selectedTrip
-  const selectedHoistSequence = weightBalance.selectedHoistSequence
   const hoistSequences = weightBalance.hoistSequences
 
   // Hooks
@@ -66,8 +65,21 @@ const TripsTabs = () => {
     dispatch(setSelectedTrip(index))
   }
 
-  const handleSelectHoistSequence = (index) => {
-    dispatch(setSelectedHoistSequence(index))
+  const handleToggleHoistSequence = (index) => {
+    dispatch(toggleHoistSequence(index))
+  }
+
+  // Functions
+  const styleIsSequenceActive = (index) => {
+    if (!hoistSequences[index]?.active) return ""
+    if (isHoistSequenceIssue(index)) return "hoistSequence-issue"
+    return "hoistSequence-active"
+  }
+
+  const isHoistSequenceIssue = (index) => {
+    const fuelBeforeSequence = weightBalance.trips[index].fuel.endTotal
+    const fuelAfterSequence = weightBalance.trips[index+1].fuel.startTotal
+    return fuelBeforeSequence < fuelAfterSequence
   }
 
   return (
@@ -77,14 +89,14 @@ const TripsTabs = () => {
           {Array.from({ length: nbTrips }).map((_, index) => (
             <>
               <div
-                className={`container__tripsTabs--header--tabs--tab ${selectedTrip === index ? "tabActive" : ""}`}
+                className={`container__tripsTabs--header--tabs--tab ${selectedTrip === index ? "tab-active" : ""}`}
                 key={index}
                 onClick={() => handleSelectTrip(index)}
               >
                 <h2>{`Trip ${nbTrips > 1 ? index + 1 : ""}`}</h2>
                 {index >= 1 && (
                   <FontAwesomeIcon
-                    className="container__tripsTabs--header--tabs--tab--icon"
+                    className="container__tripsTabs--header--tabs--tab--trashIcon"
                     icon={faTrashCan}
                     onClick={(e) => {
                       e.stopPropagation()
@@ -92,18 +104,23 @@ const TripsTabs = () => {
                     }}
                   />
                 )}
+                {hoistSequences.find(
+                  (sequence) => sequence.tripBefore === index,
+                ) && (
+                  <div
+                    className={`container__tripsTabs--header--tabs--tab--hoistSequence ${styleIsSequenceActive(index)}`}
+                    key={`hoist-${index}`}
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      handleToggleHoistSequence(index)
+                    }}
+                  >
+                    <Hoist
+                      className="hoistIcon"
+                    />
+                  </div>
+                )}
               </div>
-              {hoistSequences.find(
-                (sequence) => sequence.tripBefore === index,
-              ) && (
-                <div
-                  className="container__tripsTabs--header--tabs--hoistSequenceTab"
-                  key={`hoist-${index}`}
-                  onClick={() => handleSelectHoistSequence(index)}
-                >
-                  <Hoist className="hoist-icon" />
-                </div>
-              )}
             </>
           ))}
         </div>
@@ -128,7 +145,6 @@ const TripsTabs = () => {
             <BalanceSheet />
           </>
         )}
-
       </div>
     </div>
   )
