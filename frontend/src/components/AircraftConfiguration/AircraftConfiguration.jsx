@@ -173,6 +173,7 @@ const AircraftConfiguration = ({ configuration }) => {
               OBJECT_COMPONENTS[element.elementType].icon ?? SeatPax
             const size = OBJECT_COMPONENTS[element.elementType].size ?? 500
             const isOccupied = (weightByCode[element.displayCode] ?? 0) > 0
+            
             return (
               <div key={element.id}>
                 <div

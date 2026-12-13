@@ -7,8 +7,8 @@ import { useId } from "react"
 // Models
 import { isPointInPolygon } from "../../../models/AircraftTypeModel"
 
-const WIDTH = 600
-const HEIGHT = 350
+const WIDTH = 800 
+const HEIGHT = 450
 const MARGIN = { top: 20, right: 24, bottom: 56, left: 72 }
 const TAKEOFF_POINT_SIZE = 6
 const LANDING_POINT_SIZE = 4

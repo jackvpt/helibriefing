@@ -1,4 +1,3 @@
-// Styles
 import "./WeightBalancePage.scss"
 
 // React
@@ -17,50 +16,19 @@ import BalanceSheet from "./BalanceSheet/BalanceSheet"
 import TripsTabs from "./TripsTabs/TripsTabs"
 
 // Utils
-import { interpolateMoment } from "../../utils/calculations"
+import { getFuelMoments } from "../../utils/calculations"
+import { sequenceStepsToMoves } from "../../data/hoistSequenceSteps"
 
 const FUEL_STEP = 1
 
 const safeArm = (moment, weight) => (weight > 0 ? moment / weight : 0)
 
-const getFuelMomemts = (fuelMomentsGroups, groupAbbreviatedName, fuelMass) => {
-  // Get the fuel group corresponding to the specified abbreviated name
-  const fuelGroup =
-    fuelMomentsGroups.find(
-      (group) => group.abbreviatedName === groupAbbreviatedName,
-    )?.rows ?? []
-
-  /**
-   * Converts the fuel group rows into a table format suitable for interpolation.
-   * Each row contains the mass and the corresponding longitudinal and lateral moments.
-   * Returns an object with longitudinal and lateral arrays for interpolation.
-   */
-  const fuelGroupTable = {
-    groupAbbreviatedName,
-    longitudinal: fuelGroup.map(({ mass, moment }) => ({
-      value: mass,
-      moment: moment.longitudinal,
-    })),
-    lateral: fuelGroup.map(({ mass, moment }) => ({
-      value: mass,
-      moment: moment.lateral,
-    })),
-  }
-
-  // Interpolate the moments for the given fuel mass using the fuel group table
-  const momentLongitudinal = interpolateMoment(
-    fuelGroupTable.longitudinal,
-    fuelMass,
-  )
-  const momentLateral = interpolateMoment(fuelGroupTable.lateral, fuelMass)
-
-  return {
-    longitudinal: momentLongitudinal,
-    lateral: momentLateral,
-  }
-}
-
-const computeTripsCog = ({ emptyEquipped, aircraftType, trips }) => {
+const computeTripsCog = ({
+  emptyEquipped,
+  aircraftType,
+  trips,
+  hoistSequences,
+}) => {
   let cogLongitudinalPoints = []
   let cogLateralPoints = []
   let startTripsPoints = []
@@ -85,13 +53,14 @@ const computeTripsCog = ({ emptyEquipped, aircraftType, trips }) => {
       let fuelMoments = { longitudinal: 0, lateral: 0 }
 
       fuelGroups.map(({ abbreviatedName, value }) => {
-        const fuelGroupMoment = getFuelMomemts(
+        const fuelGroupsMoments = getFuelMoments(
           aircraftType.fuelMoments.groups,
           abbreviatedName,
           value,
         )
-        fuelMoments.longitudinal += fuelGroupMoment.longitudinal
-        fuelMoments.lateral += fuelGroupMoment.lateral
+
+        fuelMoments.longitudinal += fuelGroupsMoments.longitudinal
+        fuelMoments.lateral += fuelGroupsMoments.lateral
       })
 
       const weight = payloadWeight + fuelWeight + emptyEquipped.weight
@@ -139,6 +108,36 @@ const computeTripsCog = ({ emptyEquipped, aircraftType, trips }) => {
         value: Math.max(0, value - FUEL_STEP / fuelGroups.length),
       }))
     }
+
+    const hoistSequence = hoistSequences.find(
+      (sequence) => sequence.tripBefore === index && sequence.active,
+    )
+
+    if (hoistSequence) {
+      console.log("Hoist sequence found:", hoistSequence.sequenceSteps)
+      let fuel = trip.fuel.endTotal
+      const sequenceMoves = sequenceStepsToMoves(hoistSequence.sequenceSteps)
+      const fuelStep =
+        (trips[index].fuel.endTotal - trips[index + 1].fuel.startTotal) /
+        sequenceMoves.length
+
+      // console.log(sequenceMoves)
+
+      const elements = structuredClone(trip.configurationElements.elements)
+
+      for (const { from, to } of sequenceMoves) {
+        const elementFrom = elements.find((el) => el.name === from)
+        const elementTo = elements.find((el) => el.name === to)
+
+        if (!elementFrom) continue // inclut from === "out"
+
+        const weight = elementFrom.weight ?? 0
+        elementFrom.weight = 0
+        if (elementTo) elementTo.weight = (elementTo.weight ?? 0) + weight
+
+        fuel -= fuelStep
+      }
+    }
   }
 
   return {
@@ -164,6 +163,10 @@ const WeightBalancePage = () => {
 
   const trips = useSelector((state) => state.weightBalance.trips)
 
+  const hoistSequences = useSelector(
+    (state) => state.weightBalance.hoistSequences,
+  )
+
   const aircraftType = aircraftTypes?.find(
     (type) => type.name === selectedAircraft?.aircraftType,
   )
@@ -182,10 +185,11 @@ const WeightBalancePage = () => {
     if (!aircraftType) return null
     return computeTripsCog({
       aircraftType,
-      trips,
       emptyEquipped,
+      trips,
+      hoistSequences,
     })
-  }, [aircraftType, trips, emptyEquipped])
+  }, [aircraftType, trips, emptyEquipped, hoistSequences])
 
   if (!selectedConfiguration || !tripCog) {
     return null
@@ -203,7 +207,6 @@ const WeightBalancePage = () => {
       <div className="container__weightBalancePage--configuration">
         <TripsTabs />
       </div>
-
 
       <div className="container__weightBalancePage--envelopes">
         {/** Longitudinal Envelope */}

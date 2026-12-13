@@ -1,6 +1,9 @@
 // 🏪 Redux store
 import { createSlice } from "@reduxjs/toolkit"
 
+// Local functions
+import { sequenceSteps } from "../../data/hoistSequenceSteps"
+
 /**
  * @typedef {Object} Arm
  * @property {number} x - Longitudinal arm.
@@ -83,12 +86,6 @@ const initialState = {
       moments: { longitudinal: 0, lateral: 0 },
     },
   ],
-
-  /** @type {Object} Fuel burnt during the hoisting sequence. */
-  hoistSequenceFuel: {
-    fuelBurntBefore: 50,
-    fuelBurntDuring: 40,
-  },
 }
 
 /**
@@ -190,6 +187,7 @@ const weightBalanceSlice = createSlice({
       state.hoistSequences.push({
         active: false,
         tripBefore: state.selectedTrip,
+        sequenceSteps: sequenceSteps,
       })
 
       recomputeTotals(state)

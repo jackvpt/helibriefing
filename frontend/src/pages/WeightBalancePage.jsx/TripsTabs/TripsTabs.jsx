@@ -79,7 +79,7 @@ const TripsTabs = () => {
   const isHoistSequenceIssue = (index) => {
     const fuelBeforeSequence = weightBalance.trips[index].fuel.endTotal
     const fuelAfterSequence = weightBalance.trips[index+1].fuel.startTotal
-    return fuelBeforeSequence < fuelAfterSequence
+    return fuelBeforeSequence <= fuelAfterSequence
   }
 
   return (

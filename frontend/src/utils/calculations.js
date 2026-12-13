@@ -1,10 +1,10 @@
 export const getFuelMoments = (
   fuelMomentsTable,
-  abbreviatedName,
+  groupAbbreviatedName,
   fuelValue,
 ) => {
   const table = fuelMomentsTable.find(
-    (entry) => entry.abbreviatedName === abbreviatedName,
+    (entry) => entry.abbreviatedName === groupAbbreviatedName,
   )
 
   const fuelMoments = {
