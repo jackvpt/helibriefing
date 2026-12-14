@@ -7,11 +7,12 @@ import { useId } from "react"
 // Models
 import { isPointInPolygon } from "../../../models/AircraftTypeModel"
 
-const WIDTH = 800 
+const WIDTH = 800
 const HEIGHT = 450
 const MARGIN = { top: 20, right: 24, bottom: 56, left: 72 }
 const TAKEOFF_POINT_SIZE = 6
 const LANDING_POINT_SIZE = 4
+const HOIST_MOVE_POINT_SIZE = 3
 
 const UNIT_LABELS = { millimeters: "mm", centimeters: "cm", meters: "m" }
 
@@ -49,6 +50,8 @@ const EnvelopeDiagram = ({
   startTripsPoints = [],
   points = [],
   endTripsPoints = [],
+  hoistMovesPoints = [],
+  onHoverMove,
 }) => {
   const clipId = useId().replace(/:/g, "")
   const diagram = envelope?.[direction]
@@ -216,6 +219,29 @@ const EnvelopeDiagram = ({
                 }}
               >
                 <circle r={TAKEOFF_POINT_SIZE} />
+              </g>
+            )
+          })}
+
+          {/* Hoist moves points */}
+          {hoistMovesPoints.map((hoistMovePoint, index) => {
+            const arm =
+              direction === "longitudinal"
+                ? hoistMovePoint.arm.longitudinal
+                : hoistMovePoint.arm.lateral
+            return (
+              <g
+                className="container__envelopeDiagram--hoistMovePoint"
+                key={index}
+                style={{
+                  "--x": `${x(arm)}px`,
+                  "--y": `${y(hoistMovePoint.weight)}px`,
+                }}
+                onMouseEnter={() => onHoverMove(hoistMovePoint)}
+                onMouseLeave={() => onHoverMove(null)}
+              >
+                <circle r={HOIST_MOVE_POINT_SIZE * 2.5} fill="transparent" />
+                <circle r={HOIST_MOVE_POINT_SIZE} />{" "}
               </g>
             )
           })}

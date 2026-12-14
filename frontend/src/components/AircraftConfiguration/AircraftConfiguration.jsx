@@ -97,15 +97,15 @@ const AircraftConfiguration = ({ configuration }) => {
 
   const handleDispatchClick = () => {
     const newElements = [
-      { displayCode: "LP", weight: 85 },
+      // { displayCode: "LP", weight: 85 },
       { displayCode: "RP", weight: 85 },
       { displayCode: "2", weight: 85 },
       { displayCode: "3", weight: 85 },
       { displayCode: "4.5", weight: 85 },
       { displayCode: "5", weight: 85 },
-      { displayCode: "C4", weight: 50 },
-      { displayCode: "C4.5", weight: 35 },
-      { displayCode: "Aft", weight: 80 },
+      // { displayCode: "C4", weight: 50 },
+      // { displayCode: "C4.5", weight: 35 },
+      { displayCode: "Aft", weight: 105 },
     ]
 
     newElements.forEach((element) => {

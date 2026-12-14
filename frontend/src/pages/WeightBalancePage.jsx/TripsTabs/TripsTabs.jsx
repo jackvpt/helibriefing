@@ -2,6 +2,9 @@
 import "./TripsTabs.scss"
 
 // React
+import { Fragment } from "react"
+
+// React
 import { useSelector, useDispatch } from "react-redux"
 
 // Hooks
@@ -79,7 +82,7 @@ const TripsTabs = () => {
   const isHoistSequenceIssue = (index) => {
     const fuelBeforeSequence = weightBalance.trips[index].fuel.endTotal
     const fuelAfterSequence = weightBalance.trips[index+1].fuel.startTotal
-    return fuelBeforeSequence <= fuelAfterSequence
+    return fuelBeforeSequence < fuelAfterSequence
   }
 
   return (
@@ -87,10 +90,9 @@ const TripsTabs = () => {
       <div className="container__tripsTabs--header">
         <div className="container__tripsTabs--header--tabs">
           {Array.from({ length: nbTrips }).map((_, index) => (
-            <>
+            <Fragment key={index}>
               <div
                 className={`container__tripsTabs--header--tabs--tab ${selectedTrip === index ? "tab-active" : ""}`}
-                key={index}
                 onClick={() => handleSelectTrip(index)}
               >
                 <h2>{`Trip ${nbTrips > 1 ? index + 1 : ""}`}</h2>
@@ -109,7 +111,6 @@ const TripsTabs = () => {
                 ) && (
                   <div
                     className={`container__tripsTabs--header--tabs--tab--hoistSequence ${styleIsSequenceActive(index)}`}
-                    key={`hoist-${index}`}
                     onClick={(e) => {
                       e.stopPropagation()
                       handleToggleHoistSequence(index)
@@ -121,7 +122,7 @@ const TripsTabs = () => {
                   </div>
                 )}
               </div>
-            </>
+            </Fragment>
           ))}
         </div>
         <div className="container__tripsTabs--header--add">

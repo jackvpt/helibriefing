@@ -1,23 +1,19 @@
-// Special location used for people who are outside the helicopter
-const OUT = "out"
-
 // Local data (source of truth)
-// Each step describes a chain of positions: origin -> destinations[0] -> destinations[1]...
 export const sequenceSteps = [
-  { origin: "Seat 2 RF", destinations: ["HHO on skid"] },
-  { origin: "Seat 4.5 OVH", destinations: ["Hoist", OUT] },
-  { origin: "Seat 5 OVH", destinations: ["Hoist", OUT] },
-  { origin: "Cargo 4", destinations: ["Hoist", OUT] },
-  { origin: "Cargo Aft", destinations: ["Hoist", OUT] },
-  { origin: "Cargo 4.5 OVH", destinations: ["Hoist", OUT] },
-  { origin: "Seat 3 RF", destinations: ["Hoist", OUT] },
-  { origin: OUT, destinations: ["Hoist", "Seat 3 RF"] },
-  { origin: OUT, destinations: ["Hoist", "Cargo 4.5 OVH"] },
-  { origin: OUT, destinations: ["Hoist", "Cargo Aft"] },
-  { origin: OUT, destinations: ["Hoist", "Cargo 4"] },
-  { origin: OUT, destinations: ["Hoist", "Seat 5 OVH"] },
-  { origin: OUT, destinations: ["Hoist", "Seat 4.5 OVH"] },
-  { origin: "HHO on skid", destinations: ["Seat 2 RF"] },
+  ["Seat 2 RF", "HHO on skid"],
+  ["Seat 4.5 OVH", "Hoist", "outboard"],
+  ["Seat 5 OVH", "Hoist", "outboard"],
+  ["Cargo 4", "Hoist", "outboard"],
+  ["Cargo Aft", "Hoist", "outboard"],
+  ["Cargo 4.5 OVH", "Hoist", "outboard"],
+  ["Seat 3 RF", "Hoist", "outboard"],
+  ["outboard", "Hoist", "Seat 3 RF"],
+  ["outboard", "Hoist", "Cargo 4.5 OVH"],
+  ["outboard", "Hoist", "Cargo Aft"],
+  ["outboard", "Hoist", "Cargo 4"],
+  ["outboard", "Hoist", "Seat 5 OVH"],
+  ["outboard", "Hoist", "Seat 4.5 OVH"],
+  ["HHO on skid", "Seat 2 RF"],
 ]
 
 // Flat list of elementary moves, one move = one change of position.
@@ -25,9 +21,9 @@ export const sequenceSteps = [
 // becomes { from: "Seat 4.5", to: "Hoist" } then { from: "Hoist", to: "out" }.
 // `stepIndex` keeps the link with the original step.
 export const sequenceStepsToMoves = (sequenceSteps) =>
-  sequenceSteps.flatMap((step, stepIndex) => {
-    const chain = [step.origin, ...step.destinations]
+  sequenceSteps.flatMap((step) => {
+    const chain = step
     return chain
       .slice(0, -1)
-      .map((from, i) => ({ stepIndex, from, to: chain[i + 1] }))
+      .map((from, i) => ({ sequenceIndex: sequenceSteps.indexOf(step), from, to: chain[i + 1] }))
   })

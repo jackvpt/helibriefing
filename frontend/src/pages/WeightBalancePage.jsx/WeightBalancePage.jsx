@@ -2,7 +2,7 @@ import "./WeightBalancePage.scss"
 
 // React
 import { useMemo } from "react"
-
+import { useState } from "react"
 // Hooks
 import { useGetConfigurationsByAircraftType } from "../../hooks/useConfigurations"
 import { useGetAllAircraftTypes } from "../../hooks/useAircraftTypes"
@@ -22,6 +22,7 @@ import { sequenceStepsToMoves } from "../../data/hoistSequenceSteps"
 const FUEL_STEP = 1
 
 const safeArm = (moment, weight) => (weight > 0 ? moment / weight : 0)
+const safeMoment = (arm, weight) => (arm && weight > 0 ? arm * weight : 0)
 
 const computeTripsCog = ({
   emptyEquipped,
@@ -33,6 +34,7 @@ const computeTripsCog = ({
   let cogLateralPoints = []
   let startTripsPoints = []
   let endTripsPoints = []
+  let hoistMovesPoints = []
 
   for (const [index, trip] of trips.entries()) {
     const isLastTrip = index === trips.length - 1
@@ -109,33 +111,156 @@ const computeTripsCog = ({
       }))
     }
 
-    const hoistSequence = hoistSequences.find(
+    const hoistSequence = hoistSequences?.find(
       (sequence) => sequence.tripBefore === index && sequence.active,
     )
 
+    // Hoist Sequence
     if (hoistSequence) {
-      console.log("Hoist sequence found:", hoistSequence.sequenceSteps)
-      let fuel = trip.fuel.endTotal
       const sequenceMoves = sequenceStepsToMoves(hoistSequence.sequenceSteps)
       const fuelStep =
         (trips[index].fuel.endTotal - trips[index + 1].fuel.startTotal) /
         sequenceMoves.length
 
-      // console.log(sequenceMoves)
-
       const elements = structuredClone(trip.configurationElements.elements)
+      const findElement = (name) => elements.find((el) => el.name === name)
 
-      for (const { from, to } of sequenceMoves) {
-        const elementFrom = elements.find((el) => el.name === from)
-        const elementTo = elements.find((el) => el.name === to)
+      for (const { sequenceIndex, from, to } of sequenceMoves) {
+        const elementFrom = findElement(from)
+        const elementTo = findElement(to)
 
-        if (!elementFrom) continue // inclut from === "out"
+        let weight = 0
 
-        const weight = elementFrom.weight ?? 0
-        elementFrom.weight = 0
-        if (elementTo) elementTo.weight = (elementTo.weight ?? 0) + weight
+        // Decrement fuel weight and update fuel groups for the next iteration
+        fuelWeight -= fuelStep
+        fuelGroups = fuelGroups.map(({ abbreviatedName, value }) => ({
+          abbreviatedName,
+          value: Math.max(0, value - fuelStep / fuelGroups.length),
+        }))
 
-        fuel -= fuelStep
+        // Case from element
+        if (elementFrom) {
+          weight = elementFrom.weight ?? 0
+          elementFrom.weight = 0
+          elementFrom.moments = {
+            longitudinal: 0,
+            lateral: 0,
+          }
+
+          // Case from element to element
+          if (elementTo) {
+            elementTo.weight = weight
+
+            elementTo.moments = {
+              longitudinal: safeMoment(
+                elementTo?.arm.longitudinal,
+                elementTo?.weight ?? 0,
+              ),
+              lateral: safeMoment(
+                elementTo?.arm.lateral,
+                elementTo?.weight ?? 0,
+              ),
+            }
+          }
+        }
+
+        // Case from outboard
+        if (from === "outboard") {
+          // Get the weight of the last element in the sequence step from the next trip's configuration
+          weight =
+            trips[index + 1].configurationElements.elements.find(
+              (el) =>
+                el.name ===
+                hoistSequence.sequenceSteps[sequenceIndex][
+                  hoistSequence.sequenceSteps[sequenceIndex].length - 1
+                ],
+            )?.weight ?? 0
+
+          // Case from outboard to element
+          if (elementTo) {
+            elementTo.weight = weight
+            elementTo.moments = {
+              longitudinal: safeMoment(
+                elementTo?.arm.longitudinal,
+                elementTo?.weight ?? 0,
+              ),
+              lateral: safeMoment(
+                elementTo?.arm.lateral,
+                elementTo?.weight ?? 0,
+              ),
+            }
+          }
+        }
+
+        let fuelMoments = { longitudinal: 0, lateral: 0 }
+
+        fuelGroups.map(({ abbreviatedName, value }) => {
+          const fuelGroupsMoments = getFuelMoments(
+            aircraftType.fuelMoments.groups,
+            abbreviatedName,
+            value,
+          )
+
+          fuelMoments.longitudinal += fuelGroupsMoments.longitudinal
+          fuelMoments.lateral += fuelGroupsMoments.lateral
+        })
+
+        const sequenceMoveElementsWeight = elements.reduce(
+          (sum, el) => sum + (el.weight ?? 0),
+          0,
+        )
+
+        const sequenceMoveElementsMoments = {
+          longitudinal: elements.reduce(
+            (sum, el) => sum + (el.moments?.longitudinal ?? 0),
+            0,
+          ),
+          lateral: elements.reduce(
+            (sum, el) => sum + (el.moments?.lateral ?? 0),
+            0,
+          ),
+        }
+
+        const sequenceMoveWeight =
+          sequenceMoveElementsWeight + fuelWeight + emptyEquipped.weight
+        const sequenceMoveMoments = {
+          longitudinal:
+            sequenceMoveElementsMoments.longitudinal +
+            fuelMoments.longitudinal +
+            emptyEquipped.moments.longitudinal,
+          lateral:
+            sequenceMoveElementsMoments.lateral +
+            fuelMoments.lateral +
+            emptyEquipped.moments.lateral,
+        }
+
+        const calculatedCog = {
+          sequenceMoveWeight,
+          arm: {
+            longitudinal: safeArm(
+              sequenceMoveMoments.longitudinal,
+              sequenceMoveWeight,
+            ),
+            lateral: safeArm(sequenceMoveMoments.lateral, sequenceMoveWeight),
+          },
+        }
+
+        hoistMovesPoints.push({
+          from,
+          to,
+          elementWeight: weight,
+          arm: calculatedCog.arm,
+          weight: sequenceMoveWeight,
+        })
+
+        cogLongitudinalPoints.push({
+          arm: calculatedCog.arm.longitudinal,
+          weight: sequenceMoveWeight,
+        })
+        cogLateralPoints.push({
+          arm: calculatedCog.arm.lateral,
+          weight: sequenceMoveWeight,
+        })
       }
     }
   }
@@ -145,12 +270,16 @@ const computeTripsCog = ({
     cogLateralPoints,
     startTripsPoints,
     endTripsPoints,
+    hoistMovesPoints,
   }
 }
 
 const WeightBalancePage = () => {
   // Hooks
   const { data: aircraftTypes } = useGetAllAircraftTypes({ enabled: true })
+
+  // Local state
+  const [hoveredHoistMove, setHoveredHoistMove] = useState(null)
 
   // Store
   const selectedAircraft = useSelector(
@@ -180,6 +309,12 @@ const WeightBalancePage = () => {
     (configuration) => configuration.name === selectedAircraft?.configuration,
   )
 
+  // Local functions
+  const hoistMoveDisplay = (hoistMove) => {
+    if (!hoistMove) return ""
+    return `${hoistMove.from} -> ${hoistMove.to} | ${hoistMove.elementWeight ?? 0} kg`
+  }
+
   // Derived data
   const tripCog = useMemo(() => {
     if (!aircraftType) return null
@@ -200,6 +335,7 @@ const WeightBalancePage = () => {
     cogLateralPoints,
     startTripsPoints,
     endTripsPoints,
+    hoistMovesPoints,
   } = tripCog
 
   return (
@@ -217,6 +353,8 @@ const WeightBalancePage = () => {
           startTripsPoints={startTripsPoints}
           points={cogLongitudinalPoints}
           endTripsPoints={endTripsPoints}
+          hoistMovesPoints={hoistMovesPoints}
+          onHoverMove={setHoveredHoistMove}
         />
 
         {/** Lateral Envelope */}
@@ -227,7 +365,13 @@ const WeightBalancePage = () => {
           startTripsPoints={startTripsPoints}
           points={cogLateralPoints}
           endTripsPoints={endTripsPoints}
+          hoistMovesPoints={hoistMovesPoints}
+          onHoverMove={setHoveredHoistMove}
         />
+        <div className="container__weightBalancePage--hoveredHoistMove">
+          {hoveredHoistMove &&
+            `Hoist move: ${hoistMoveDisplay(hoveredHoistMove)}`}
+        </div>
       </div>
 
       <div className="container__weightBalancePage--sequence">

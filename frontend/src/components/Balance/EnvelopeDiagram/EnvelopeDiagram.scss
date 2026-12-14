@@ -60,6 +60,14 @@
     transition: transform 0.4s ease-out;
   }
 
+  &--hoistMovePoint {
+    fill: yellow;
+    stroke-width: 2;
+    transform: translate(var(--x), var(--y));
+    transition: transform 0.4s ease-out;
+    cursor: help;
+  }
+
   .pointIsIn {
     stroke: green;
   }
