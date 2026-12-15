@@ -12,7 +12,6 @@ import { getFuelMoments } from "../../../utils/calculations"
 
 const BalanceSheet = () => {
   // Store
-
   const weightBalance = useSelector((state) => state.weightBalance)
   const selectedTrip = weightBalance.selectedTrip
   const nbTrips = weightBalance.trips.length

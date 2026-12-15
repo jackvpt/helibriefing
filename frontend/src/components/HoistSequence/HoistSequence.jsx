@@ -1,5 +1,5 @@
 // Styles
-import "./BalanceSequence.scss"
+import "./HoistSequence.scss"
 
 // React
 import { useEffect, useMemo } from "react"
@@ -102,7 +102,7 @@ const applyMove = (elements, outStack, { from, to }) => {
   return { elements: nextElements, outStack: nextOutStack, weight }
 }
 
-const BalanceSequence = () => {
+const HoistSequence = () => {
   // Store
   const dispatch = useDispatch()
   const configurationElements = useSelector(
@@ -148,34 +148,13 @@ const BalanceSequence = () => {
     })
   }, [configurationElements])
 
-  // Local functions
-  const handleFuelChange = (phase, value) => {
-    dispatch(
-      setHoistSequenceFuel({
-        ...hoistSequenceFuel,
-        [phase]: value,
-      }),
-    )
-  }
-
   useEffect(() => {
     dispatch(setHoistStepsConfigurationElements(moves))
   }, [moves, dispatch])
 
   return (
     <div className="container__balanceSequence">
-      {/* Fuel burnt before the hoisting sequence */}
-      <div className="container__balanceSequence--fuel">
-        <div className="container__balanceSequence--fuel--label">
-          Fuel burnt during cruise
-        </div>
-        <WeightInput
-          value={hoistSequenceFuel.fuelBurntBefore}
-          onChange={(value) => handleFuelChange("fuelBurntBefore", value)}
-          step={10}
-          trash={false}
-        />
-      </div>
+
       <div className="container__balanceSequence--steps">
         {sequenceSteps.map((step, index) => {
           const iconA =
@@ -215,21 +194,8 @@ const BalanceSequence = () => {
           )
         })}
       </div>
-
-      {/* Fuel burnt during the hoisting sequence */}
-      <div className="container__balanceSequence--fuel">
-        <div className="container__balanceSequence--fuel--label">
-          Fuel burnt during hoisting
-        </div>
-        <WeightInput
-          value={hoistSequenceFuel.fuelBurntDuring}
-          onChange={(value) => handleFuelChange("fuelBurntDuring", value)}
-          step={10}
-          trash={false}
-        />
-      </div>
     </div>
   )
 }
 
-export default BalanceSequence
+export default HoistSequence

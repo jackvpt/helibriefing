@@ -205,6 +205,8 @@ const weightBalanceSlice = createSlice({
       state.hoistSequences = state.hoistSequences.filter(
         (sequence) => sequence.tripBefore !== index - 1,
       )
+
+      state.selectedTrip = Math.min(state.selectedTrip, state.trips.length - 1)
     },
 
     /** @param {Array<Object>} action.payload - Plain objects, not class instances. */

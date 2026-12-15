@@ -2,7 +2,7 @@
 import "./TripsTabs.scss"
 
 // React
-import { Fragment } from "react"
+import { Fragment, useState } from "react"
 
 // React
 import { useSelector, useDispatch } from "react-redux"
@@ -31,6 +31,7 @@ import AircraftConfiguration from "../../../components/AircraftConfiguration/Air
 import AircraftFuel from "../AircraftFuel/AircraftFuel"
 import WeightsReport from "../../../components/WeightsReport/WeightsReport"
 import BalanceSheet from "../BalanceSheet/BalanceSheet"
+import HoistSequence from "../../../components/HoistSequence/HoistSequence"
 
 const TripsTabs = () => {
   // Store
@@ -51,6 +52,9 @@ const TripsTabs = () => {
   const selectedConfiguration = configurationsByType?.find(
     (configuration) => configuration.name === selectedAircraft?.configuration,
   )
+
+  // Local state
+  const [infoDisplayMode, setInfoDisplayMode] = useState("balanceSheet")
 
   // Local functions
   const handleAddTrip = () => {
@@ -81,7 +85,7 @@ const TripsTabs = () => {
 
   const isHoistSequenceIssue = (index) => {
     const fuelBeforeSequence = weightBalance.trips[index].fuel.endTotal
-    const fuelAfterSequence = weightBalance.trips[index+1].fuel.startTotal
+    const fuelAfterSequence = weightBalance.trips[index + 1].fuel.startTotal
     return fuelBeforeSequence < fuelAfterSequence
   }
 
@@ -116,9 +120,7 @@ const TripsTabs = () => {
                       handleToggleHoistSequence(index)
                     }}
                   >
-                    <Hoist
-                      className="hoistIcon"
-                    />
+                    <Hoist className="hoistIcon" />
                   </div>
                 )}
               </div>
@@ -137,13 +139,41 @@ const TripsTabs = () => {
       <div className="container__tripsTabs--content">
         {selectedTrip !== null && (
           <>
-            <div className="container__tripsTabs--content--left">
+            <div className="container__tripsTabs--content--sidePart">
               <AircraftConfigurationElements />
               <AircraftFuel aircraftType={selectedAircraft?.aircraftType} />
               <WeightsReport />
             </div>
             <AircraftConfiguration configuration={selectedConfiguration} />
-            <BalanceSheet />
+            <div className="container__tripsTabs--content--sidePart">
+              <div className="container__tripsTabs--content--sidePart--tabs">
+                <div
+                  className={`container__tripsTabs--content--sidePart--tabs--tab ${infoDisplayMode === "balanceSheet" ? "tab-active" : ""}`}
+                  onClick={() => setInfoDisplayMode("balanceSheet")}
+                >
+                  <h2>Balance sheet</h2>
+                </div>
+
+                <div
+                  className={`container__tripsTabs--content--sidePart--tabs--tab ${infoDisplayMode === "hoistSequence" ? "tab-active" : ""}`}
+                  onClick={() => setInfoDisplayMode("hoistSequence")}
+                >
+                  <h2>Hoist Sequence</h2>
+                </div>
+              </div>
+              <div className="container__tripsTabs--content--sidePart--content">
+                <div
+                  className={`container__tripsTabs--content--sidePart--content--balanceSheet ${infoDisplayMode === "balanceSheet" ? "" : "displayMode-hidden"}`}
+                >
+                  <BalanceSheet />
+                </div>
+                <div
+                  className={`container__tripsTabs--content--sidePart--content--hoistSequence ${infoDisplayMode === "hoistSequence" ? "" : "displayMode-hidden"}`}
+                >
+                  <HoistSequence />
+                </div>
+              </div>
+            </div>
           </>
         )}
       </div>

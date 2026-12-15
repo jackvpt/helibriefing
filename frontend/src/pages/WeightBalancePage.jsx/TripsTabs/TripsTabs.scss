@@ -4,17 +4,24 @@
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
+  border: 1px solid $text-color-2;
+  border-radius: 0.5rem;
 
   &--header {
     display: flex;
     justify-content: flex-start;
     width: 100%;
+    border-top-left-radius: 0.5rem;
+    border-top-right-radius: 0.5rem;
+
+    background-color: $primary-color-5;
     color: $text-color-2;
 
     &--tabs {
       display: flex;
+      flex-direction: row;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-start;
       width: 100%;
 
       &--tab {
@@ -24,15 +31,12 @@
         align-items: center;
         width: 100%;
         padding: 0.5rem 0;
-        border: 1px solid $primary-color-6;
-        background-color: $primary-color-4;
-
         transition: background-color 0.2s ease;
+        border-top: none;
+        border-bottom: 1px solid $text-color-2;
         cursor: pointer;
 
-        &:hover:not(
-            :has(.container__tripsTabs--header--tabs--tab--hoistSequence:hover)
-          ) {
+        &:hover {
           background-color: $primary-color-3;
         }
 
@@ -108,22 +112,32 @@
       }
 
       .tab-active {
-        background-color: $primary-color-1;
+        background-color: $primary-color-2;
         border: 1px solid $text-color-2;
+        border-bottom: none;
+
+        * {
+          font-weight: 900;
+        }
       }
     }
 
     &--add {
       display: flex;
-      align-items: center;
+      flex-direction: row;
       justify-content: center;
+      align-items: center;
+      border-left: 1px solid $primary-color-3;
+      border-bottom: 1px solid $text-color-2;
+      border-top-right-radius: 0.5rem;
+
       width: 10%;
 
       &--icon {
         cursor: pointer;
 
         &:hover:not(.iconDisabled) {
-          color: $primary-color-4;
+          color: $primary-color-3;
         }
 
         &.iconDisabled {
@@ -138,5 +152,62 @@
     display: flex;
     flex-direction: row;
     gap: 1rem;
+    padding: 0.5rem;
+
+    &--sidePart {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid $primary-color-3;
+
+      &--tabs {
+        grid-row: 1;
+        display: flex;
+        flex-direction: row;
+        justify-content: space-between;
+        background-color: $primary-color-5;
+
+        &--tab {
+          display: flex;
+          justify-content: center;
+          width: 100%;
+          padding: 0.25rem;
+          cursor: pointer;
+          border: 1px solid $primary-color-3;
+
+          &:hover {
+            background-color: $primary-color-3;
+          }
+
+          h2 {
+            font-size: 1rem;
+            color: $text-color-2;
+          }
+        }
+      }
+
+      &--content {
+        display: grid;
+
+        // Both balance sheet and hoist sequence share the same cell
+        &--balanceSheet,
+        &--hoistSequence {
+          grid-row: 2;
+          grid-column: 1;
+        }
+      }
+
+      .displayMode-hidden {
+        visibility: hidden;
+      }
+
+      .tab-active {
+        background-color: $primary-color-2;
+        border: 1px solid transparent;
+
+        * {
+          font-weight: 900;
+        }
+      }
+    }
   }
 }
