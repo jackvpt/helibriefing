@@ -49,6 +49,10 @@ const configurationSchema = mongoose.Schema(
         },
       },
     ],
+    cogEnvelope: {
+      type: String,
+      default: "standard",
+    },
     avatarUrl: { type: String, default: null },
     noSeatImage: {
       url: { type: String, default: null },

@@ -1,0 +1,55 @@
+@use "../../../styles/utils" as *;
+
+.container__customSwitch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  &--label {
+    border: 0;
+    background: none;
+    padding: 0;
+    font: inherit;
+    font-size: 0.875rem;
+    cursor: pointer;
+    color: #6b7280;
+    transition: color 0.2s ease;
+
+    &.active {
+      color: #111827;
+      font-weight: 600;
+    }
+  }
+
+  &--track {
+    position: relative;
+    width: 32px;
+    height: 18px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: #9ca3af;
+    cursor: pointer;
+    transition: background 0.2s ease;
+
+    &[data-position="right"] {
+      background: #2563eb;
+
+      .container__customSwitch--thumb {
+        transform: translateX(14px);
+      }
+    }
+  }
+
+  &--thumb {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
+    transition: transform 0.2s ease;
+  }
+}

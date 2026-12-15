@@ -10,6 +10,7 @@ const initialState = {
     aircraftType: null,
     registration: null,
     configuration: null,
+    cogEnvelope: "standard",
   },
 
   // Customization settings
@@ -53,6 +54,14 @@ const settingsSlice = createSlice({
     },
 
     /**
+     * Set the cog envelope for the selected aircraft.
+     * @param {import("@reduxjs/toolkit").PayloadAction<string>} action
+     */
+    setCogEnvelope: (state, action) => {
+      state.selectedAircraft.cogEnvelope = action.payload
+    },
+
+    /**
      * Set the custom weight for elements.
      * @param {import("@reduxjs/toolkit").PayloadAction<number>} action
      */
@@ -67,6 +76,7 @@ export const {
   setSelectedAircraftType,
   setSelectedAircraftRegistration,
   setSelectedAircraftConfiguration,
+  setCogEnvelope,
   setCustomWeight,
 } = settingsSlice.actions
 

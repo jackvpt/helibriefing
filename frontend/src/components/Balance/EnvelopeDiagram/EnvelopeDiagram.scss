@@ -31,10 +31,25 @@
     font-size: 14px;
   }
 
-  &--envelope {
+  &--backgroundEnvelope {
     fill: $primary-color-4;
+    stroke: none;
+    cursor: crosshair;
+  }
+
+  &--envelope {
+    fill: transparent;
+    stroke: $text-color-2;
+    stroke-width: 4;
+    cursor: crosshair;
+  }
+
+
+  &--extraEnvelope {
+    fill: transparent;
     stroke: $text-color-2;
     stroke-width: 2;
+    stroke-dasharray: 8;
     cursor: crosshair;
   }
 

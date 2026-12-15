@@ -11,8 +11,8 @@ const WIDTH = 800
 const HEIGHT = 450
 const MARGIN = { top: 20, right: 24, bottom: 56, left: 72 }
 const TAKEOFF_POINT_SIZE = 6
-const LANDING_POINT_SIZE = 4
-const HOIST_MOVE_POINT_SIZE = 3
+const LANDING_POINT_SIZE = 5
+const HOIST_MOVE_POINT_SIZE = 2
 
 const UNIT_LABELS = { millimeters: "mm", centimeters: "cm", meters: "m" }
 
@@ -46,6 +46,7 @@ const getTicks = (min, max, count = 6) => {
 const EnvelopeDiagram = ({
   aircraftType,
   envelope,
+  extraEnvelope = null,
   direction = "longitudinal",
   startTripsPoints = [],
   points = [],
@@ -55,6 +56,8 @@ const EnvelopeDiagram = ({
 }) => {
   const clipId = useId().replace(/:/g, "")
   const diagram = envelope?.[direction]
+  const extraDiagram = extraEnvelope?.[direction]
+
   if (!diagram) return <p>No {direction} diagram for this envelope.</p>
 
   const { xMinimum, xMaximum, yMinimum, yMaximum } =
@@ -72,6 +75,14 @@ const EnvelopeDiagram = ({
 
   const path =
     diagram.points
+      .map(
+        (point, i) =>
+          `${i === 0 ? "M" : "L"}${x(point.arm)},${y(point.weight)}`,
+      )
+      .join(" ") + " Z"
+
+  const extraPath =
+    extraDiagram?.points
       .map(
         (point, i) =>
           `${i === 0 ? "M" : "L"}${x(point.arm)},${y(point.weight)}`,
@@ -125,9 +136,25 @@ const EnvelopeDiagram = ({
         height={plotHeight}
       />
 
+      {/* Background Envelope (clipped to the plot area) */}
+      <g clipPath={`url(#${clipId})`}>
+        <path
+          className="container__envelopeDiagram--backgroundEnvelope"
+          d={path}
+        />
+      </g>
+
       {/* Envelope (clipped to the plot area) */}
       <g clipPath={`url(#${clipId})`}>
         <path className="container__envelopeDiagram--envelope" d={path} />
+      </g>
+
+      {/* Extra Envelope (clipped to the plot area) */}
+      <g clipPath={`url(#${clipId})`}>
+        <path
+          className="container__envelopeDiagram--extraEnvelope"
+          d={extraPath}
+        />
       </g>
 
       {/* Grid + ticks */}

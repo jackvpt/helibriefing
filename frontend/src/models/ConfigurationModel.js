@@ -29,6 +29,9 @@ export default class ConfigurationModel {
       data.elements?.map((element) => new ConfigurationElementModel(element)) ||
       []
 
+    /** @type {string} */
+    this.cogEnvelope = data.cogEnvelope || "standard"
+
     /** @type {string | null} */
     this.avatarUrl = data.avatarUrl || null
 

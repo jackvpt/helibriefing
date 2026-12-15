@@ -81,6 +81,16 @@ export default class AircraftTypeModel {
     /** @type {number} */
     this.maximumWeight = Number(data.maximumWeight)
 
+    /** @type {Object[]} */
+    this.options = (data.options ?? []).map((option) => ({
+      name: option.name,
+      cogLimitations: {
+        extended: option.cogLimitations?.extended ?? false,
+        name: option.cogLimitations?.name ?? "",
+      },
+      implications: option.implications ?? [],
+    }))
+
     const standard = data.cogLimitations ?? {}
 
     /** Standard envelope, same shape as the extended ones. */
@@ -88,7 +98,7 @@ export default class AircraftTypeModel {
       id: "standard",
       name: "Standard",
       description: "",
-      distanceUnit: standard.unit, // backend field is "unit" here
+      distanceUnit: standard.distanceUnit,
       longitudinal: toDiagram(standard.longitudinal),
       lateral: toDiagram(standard.lateral),
     }

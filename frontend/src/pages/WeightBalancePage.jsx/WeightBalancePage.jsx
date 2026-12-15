@@ -286,6 +286,10 @@ const WeightBalancePage = () => {
     (state) => state.settings.selectedAircraft,
   )
 
+  const cogEnvelope = useSelector(
+    (state) => state.settings.selectedAircraft.cogEnvelope || "standard",
+  )
+
   const emptyEquipped = useSelector(
     (state) => state.weightBalance.emptyEquipped,
   )
@@ -299,7 +303,16 @@ const WeightBalancePage = () => {
   const aircraftType = aircraftTypes?.find(
     (type) => type.name === selectedAircraft?.aircraftType,
   )
-  const envelope = aircraftType?.standardEnvelope
+
+  let envelope,
+    extraEnvelope = null
+  if (cogEnvelope === "standard") envelope = aircraftType?.standardEnvelope
+  else {
+    envelope = aircraftType?.extendedEnvelopes.find(
+      (envelope) => envelope.name === cogEnvelope,
+    )
+    extraEnvelope = aircraftType?.standardEnvelope
+  }
 
   const { data: configurationsByType } = useGetConfigurationsByAircraftType(
     selectedAircraft?.aircraftType,
@@ -349,6 +362,7 @@ const WeightBalancePage = () => {
         <EnvelopeDiagram
           aircraftType={aircraftType}
           envelope={envelope}
+          extraEnvelope={extraEnvelope}
           direction="longitudinal"
           startTripsPoints={startTripsPoints}
           points={cogLongitudinalPoints}
@@ -361,6 +375,7 @@ const WeightBalancePage = () => {
         <EnvelopeDiagram
           aircraftType={aircraftType}
           envelope={envelope}
+          extraEnvelope={extraEnvelope}
           direction="lateral"
           startTripsPoints={startTripsPoints}
           points={cogLateralPoints}

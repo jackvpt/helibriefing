@@ -136,6 +136,16 @@ const aircraftTypeSchema = mongoose.Schema({
   weightUnit: weightUnitField,
   minimumWeight: { type: Number, required: true },
   maximumWeight: { type: Number, required: true },
+  options: [
+    {
+      name: { type: String, required: true },
+      cogLimitations: {
+        extended: { type: Boolean, default: false },
+        name: { type: String, required: false },
+      },
+      implications: [{ type: String, required: false }],
+    },
+  ],
   cogLimitations: { type: envelopeSchema, required: true },
   extendedCogLimitations: {
     type: [extendedEnvelopeSchema],
@@ -146,87 +156,3 @@ const aircraftTypeSchema = mongoose.Schema({
 
 /** Model methods converts Schema in usable model */
 module.exports = mongoose.model("AircraftType", aircraftTypeSchema)
-
-const example = {
-  type: "BK117 C2",
-  weightUnit: "kg",
-  minimumWeight: 1750,
-  maximumWeight: 3585,
-  cogLimitations: {
-    distanceUnit: "millimeters",
-    longitudinal: {
-      points: [
-        { weight: 3585, arm: 4377 },
-        { weight: 3585, arm: 4544 },
-        { weight: 1750, arm: 4667 },
-        { weight: 2000, arm: 4337 },
-      ],
-      diagramLimits: {
-        xMinimum: 4200,
-        xMaximum: 4800,
-        yMinimum: 1500,
-        yMaximum: 3750,
-      },
-    },
-    lateral: {
-      points: [
-        { weight: 3585, arm: -80 },
-        { weight: 3585, arm: 80 },
-        { weight: 3000, arm: 80 },
-        { weight: 3000, arm: 100 },
-        { weight: 1750, arm: 100 },
-        { weight: 1750, arm: -100 },
-        { weight: 3000, arm: -100 },
-        { weight: 3000, arm: -80 },
-      ],
-      diagramLimits: {
-        xMinimum: -180,
-        xMaximum: 180,
-        yMinimum: 1500,
-        yMaximum: 3750,
-      },
-    },
-  },
-  extendedCogLimitations: [
-    {
-      name: "Basic hoist operation",
-      description: "Basic CG envelope for hoist operations",
-      distanceUnit: "millimeters",
-      longitudinal: {
-        points: [
-          { weight: 3585, arm: 4377 },
-          { weight: 3585, arm: 4544 },
-          { weight: 1750, arm: 4667 },
-          { weight: 2000, arm: 4337 },
-        ],
-        diagramLimits: {
-          xMinimum: 4300,
-          xMaximum: 4700,
-          yMinimum: 1600,
-          yMaximum: 3800,
-        },
-      },
-    },
-    {
-      name: "Hoist operation 50 kt",
-      description: "Extended CG envelope for hoist operation up to 50 kt",
-      distanceUnit: "millimeters",
-      longitudinal: {
-        points: [
-          { weight: 3585, arm: 4377 },
-          { weight: 3585, arm: 4290 },
-          { weight: 3585, arm: 4544 },
-          { weight: 1750, arm: 4667 },
-          { weight: 2000, arm: 4337 },
-          { weight: 2036, arm: 4290 },
-        ],
-        diagramLimits: {
-          xMinimum: 4250,
-          xMaximum: 4700,
-          yMinimum: 1600,
-          yMaximum: 3800,
-        },
-      },
-    },
-  ],
-}

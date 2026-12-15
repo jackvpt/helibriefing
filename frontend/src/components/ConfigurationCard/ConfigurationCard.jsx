@@ -5,7 +5,7 @@ import "./ConfigurationCard.scss"
 import { useDispatch, useSelector } from "react-redux"
 
 // 🛠️ Redux
-import { setSelectedAircraftConfiguration } from "../../store/features/settingsSlice"
+import { setSelectedAircraftConfiguration, setCogEnvelope } from "../../store/features/settingsSlice"
 import {
   setConfigurationElements,
   setConfiguration,
@@ -55,6 +55,7 @@ const ConfigurationCard = ({ configuration }) => {
         ),
       ),
     )
+    dispatch(setCogEnvelope(configuration.cogEnvelope))
   }
 
   return (
