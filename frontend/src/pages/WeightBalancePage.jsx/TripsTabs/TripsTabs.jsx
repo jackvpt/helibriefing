@@ -31,7 +31,7 @@ import AircraftConfiguration from "../../../components/AircraftConfiguration/Air
 import AircraftFuel from "../AircraftFuel/AircraftFuel"
 import WeightsReport from "../../../components/WeightsReport/WeightsReport"
 import BalanceSheet from "../BalanceSheet/BalanceSheet"
-import HoistSequence from "../../../components/HoistSequence/HoistSequence"
+import HoistSequence from "../HoistSequence/HoistSequence"
 
 const TripsTabs = () => {
   // Store
@@ -82,6 +82,9 @@ const TripsTabs = () => {
     if (isHoistSequenceIssue(index)) return "hoistSequence-issue"
     return "hoistSequence-active"
   }
+  const hasTripHoistSequence = hoistSequences.find(
+    (sequence) => sequence.tripBefore === selectedTrip && sequence.active,
+  )
 
   const isHoistSequenceIssue = (index) => {
     const fuelBeforeSequence = weightBalance.trips[index].fuel.endTotal
@@ -127,6 +130,8 @@ const TripsTabs = () => {
             </Fragment>
           ))}
         </div>
+
+        {/* Add Trip Button */}
         <div className="container__tripsTabs--header--add">
           <FontAwesomeIcon
             className={`container__tripsTabs--header--add--icon ${nbTrips > 4 ? "iconDisabled" : ""}`}
@@ -153,13 +158,14 @@ const TripsTabs = () => {
                 >
                   <h2>Balance sheet</h2>
                 </div>
-
-                <div
-                  className={`container__tripsTabs--content--sidePart--tabs--tab ${infoDisplayMode === "hoistSequence" ? "tab-active" : ""}`}
-                  onClick={() => setInfoDisplayMode("hoistSequence")}
-                >
-                  <h2>Hoist Sequence</h2>
-                </div>
+                {hasTripHoistSequence && (
+                  <div
+                    className={`container__tripsTabs--content--sidePart--tabs--tab ${infoDisplayMode === "hoistSequence" ? "tab-active" : ""}`}
+                    onClick={() => setInfoDisplayMode("hoistSequence")}
+                  >
+                    <h2>Hoist Sequence</h2>
+                  </div>
+                )}
               </div>
               <div className="container__tripsTabs--content--sidePart--content">
                 <div

@@ -7,17 +7,15 @@ import { useSelector } from "react-redux"
 // Hooks
 import { useGetAllAircrafts } from "../../hooks/useAircrafts"
 import { useGetAllConfigurations } from "../../hooks/useConfigurations"
-import { useGetAllAircraftTypes } from "../../hooks/useAircraftTypes"
 
 // Components
-import ConfigurationCard from "../../components/ConfigurationCard/ConfigurationCard"
+import ConfigurationCard from "./ConfigurationCard/ConfigurationCard"
 import AircraftOptions from "./AircraftOptions/AircraftOptions"
 
 const ConfigurationPage = () => {
   // Data
   const { data: aircrafts } = useGetAllAircrafts()
   const { data: configurations } = useGetAllConfigurations()
-  const { data: aircraftTypes } = useGetAllAircraftTypes()
 
   const selectedAircraftType = useSelector(
     (state) => state.settings.selectedAircraft.aircraftType,
@@ -45,10 +43,10 @@ const ConfigurationPage = () => {
       acceptedConfigurationsNames.includes(configuration.name),
     ) ?? []
 
-  const aircraftOptions =
-    aircraftTypes?.find(
-      (type) => type.name === selectedAircraftType,
-    )?.options ?? []
+  // const aircraftOptions =
+  //   aircraftTypes?.find(
+  //     (type) => type.name === selectedAircraftType,
+  //   )?.options ?? []
 
   if (!aircraftConfigurations || aircraftConfigurations.length === 0) {
     return <p>No configurations found for the selected aircraft.</p>
@@ -56,7 +54,7 @@ const ConfigurationPage = () => {
 
   return (
     <section className="container__configurationPage">
-      <AircraftOptions options={aircraftOptions} />
+      {/* <AircraftOptions options={aircraftOptions} /> */}
       {aircraftConfigurations.map((configuration) => (
         <ConfigurationCard
           key={configuration.id}

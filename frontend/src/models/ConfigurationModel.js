@@ -29,11 +29,11 @@ export default class ConfigurationModel {
       data.elements?.map((element) => new ConfigurationElementModel(element)) ||
       []
 
+    /** @type {Array} */
+    this.hoistSequence = data.hoistSequence || []
+
     /** @type {string} */
     this.cogEnvelope = data.cogEnvelope || "standard"
-
-    /** @type {string | null} */
-    this.avatarUrl = data.avatarUrl || null
 
     /** @type {Object | null} */
     this.noSeatImage = data.noSeatImage || null

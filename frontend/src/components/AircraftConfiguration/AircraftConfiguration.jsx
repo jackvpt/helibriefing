@@ -175,10 +175,9 @@ const AircraftConfiguration = ({ configuration }) => {
             const isOccupied = (weightByCode[element.displayCode] ?? 0) > 0
             
             return (
-              <div key={element.id}>
+              <div key={element.name}>
                 <div
                   className="container__aircraftConfiguration--image--offsetLine"
-                  key={element.name}
                 >
                   <svg
                     width="100%"

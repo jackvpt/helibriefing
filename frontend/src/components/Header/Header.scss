@@ -5,26 +5,36 @@ header {
   position: sticky;
   top: 0;
   z-index: 1000;
-  padding: 10px;
+  padding: 1rem 2rem;
   display: flex;
   flex-direction: row;
-  justify-content: flex-start;
+  justify-content: space-between;
   align-items: center;
   background-color: $primary-color-2;
-
+  color: $text-color-2;
+  
   @include responsive-tablet {
     box-shadow: 0px 4px 4px 0px #00000040;
   }
-}
+  
+  .header--logo {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
+    justify-content: space-between;
 
-.header__logo {
-  display: flex;
-  flex-direction: row;
-  justify-content: flex-end;
-  align-items: center;
-  justify-content: space-between;
+    @include responsive-tablet {
+      height: 36px;
+    }
+  }
 
-  @include responsive-tablet {
-    height: 36px;
+  .header--user{
+    display:flex;
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
+    gap:1rem;
+
   }
 }

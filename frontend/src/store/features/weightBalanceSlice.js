@@ -1,9 +1,6 @@
 // 🏪 Redux store
 import { createSlice } from "@reduxjs/toolkit"
 
-// Local functions
-import { sequenceSteps } from "../../data/hoistSequenceSteps"
-
 /**
  * @typedef {Object} Arm
  * @property {number} x - Longitudinal arm.
@@ -23,28 +20,7 @@ import { sequenceSteps } from "../../data/hoistSequenceSteps"
  * @property {Moment} moment - Aircraft moments.
  */
 
-/**
- * Initial state of the weight & balance slice.
- * Totals are not stored: they are derived with selectors.
- */
-const initialState = {
-  /** @type {Aircraft | null} */
-  aircraft: {
-    weight: 0,
-    moments: { longitudinal: 0, lateral: 0 },
-    fuelMoments: {},
-  },
-
-  /** @type {Object} */
-  configuration: { weight: 0, moments: { longitudinal: 0, lateral: 0 } },
-
-  /** @type {Object} */
-  emptyEquipped: { weight: 0, moments: { longitudinal: 0, lateral: 0 } },
-
-  // Index of the currently selected trip.
-  selectedTrip: 0,
-
-  trips: [
+const tripsInitialState = [
     {
       configurationElements: {
         elements: [],
@@ -73,7 +49,34 @@ const initialState = {
         moments: { longitudinal: 0, lateral: 0 },
       },
     },
-  ],
+  ]
+
+/**
+ * Initial state of the weight & balance slice.
+ * Totals are not stored: they are derived with selectors.
+ */
+const initialState = {
+  /** @type {Aircraft | null} */
+  aircraft: {
+    weight: 0,
+    moments: { longitudinal: 0, lateral: 0 },
+    fuelMoments: {},
+  },
+
+  /** @type {Object} */
+  configuration: {
+    weight: 0,
+    moments: { longitudinal: 0, lateral: 0 },
+    hoistSequence: [],
+  },
+
+  /** @type {Object} */
+  emptyEquipped: { weight: 0, moments: { longitudinal: 0, lateral: 0 } },
+
+  // Index of the currently selected trip.
+  selectedTrip: 0,
+
+  trips: tripsInitialState,
 
   // Array of hoist sequences, each representing a step in the hoisting process.
   hoistSequences: [],
@@ -131,6 +134,7 @@ const weightBalanceSlice = createSlice({
     setConfiguration: (state, action) => {
       state.configuration.weight = action.payload.weight
       state.configuration.moments = action.payload.moments
+      state.configuration.hoistSequence = action.payload.hoistSequence || []
       recomputeTotals(state)
     },
 
@@ -187,7 +191,7 @@ const weightBalanceSlice = createSlice({
       state.hoistSequences.push({
         active: false,
         tripBefore: state.selectedTrip,
-        sequenceSteps: sequenceSteps,
+        sequenceSteps: state.configuration.hoistSequence,
       })
 
       recomputeTotals(state)
@@ -203,7 +207,7 @@ const weightBalanceSlice = createSlice({
 
       // Delete hoist sequence
       state.hoistSequences = state.hoistSequences.filter(
-        (sequence) => sequence.tripBefore !== index - 1,
+        (sequence) => sequence.tripBefore !== index ,
       )
 
       state.selectedTrip = Math.min(state.selectedTrip, state.trips.length - 1)

@@ -5,15 +5,21 @@ import "./ConfigurationCard.scss"
 import { useDispatch, useSelector } from "react-redux"
 
 // 🛠️ Redux
-import { setSelectedAircraftConfiguration, setCogEnvelope } from "../../store/features/settingsSlice"
+import {
+  setSelectedAircraftConfiguration,
+  setCogEnvelope,
+} from "../../../store/features/settingsSlice"
 import {
   setConfigurationElements,
   setConfiguration,
-} from "../../store/features/weightBalanceSlice"
+} from "../../../store/features/weightBalanceSlice"
 
 // Models
-import ConfigurationElementModel from "../../models/ConfigurationElementModel"
-import { useGetAllAircrafts } from "../../hooks/useAircrafts"
+import ConfigurationElementModel from "../../../models/ConfigurationElementModel"
+import { useGetAllAircrafts } from "../../../hooks/useAircrafts"
+
+// Components
+import AircraftConfigurationAvatar from "../../../components/AircraftConfigurationAvatar/AircraftConfigurationAvatar"
 
 const ConfigurationCard = ({ configuration }) => {
   // Hooks
@@ -34,8 +40,6 @@ const ConfigurationCard = ({ configuration }) => {
   const isActive =
     selectedConfiguration && selectedConfiguration === configuration.name
 
-  const avatarSrc = configuration.avatarSrc ?? ""
-
   // Local functions
   const handleClick = () => {
     const configurationDetails = aircraft?.acceptedConfigurations?.find(
@@ -46,6 +50,7 @@ const ConfigurationCard = ({ configuration }) => {
       setConfiguration({
         weight: configurationDetails.weight,
         moments: configurationDetails.moments,
+        hoistSequence: configuration.hoistSequence || [],
       }),
     )
     dispatch(
@@ -56,6 +61,7 @@ const ConfigurationCard = ({ configuration }) => {
       ),
     )
     dispatch(setCogEnvelope(configuration.cogEnvelope))
+
   }
 
   return (
@@ -64,16 +70,8 @@ const ConfigurationCard = ({ configuration }) => {
       onClick={handleClick}
     >
       <h2>{configuration.name}</h2>
-      <img
-        className="container__configurationCard-avatar"
-        src={avatarSrc}
-        alt={`Photo de ${configuration.name}`}
-        onError={(e) => {
-          e.currentTarget.onerror = null
-          e.currentTarget.src = "/default-avatar.png"
-        }}
-      />
-      <div className="container__configuration-description">
+      <AircraftConfigurationAvatar configuration={configuration} />
+      <div className="container__configurationCard--description">
         {configuration.description}
       </div>
     </div>

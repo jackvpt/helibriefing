@@ -10,11 +10,16 @@ import { isPointInPolygon } from "../../../models/AircraftTypeModel"
 const WIDTH = 800
 const HEIGHT = 450
 const MARGIN = { top: 20, right: 24, bottom: 56, left: 72 }
-const TAKEOFF_POINT_SIZE = 6
+const TAKEOFF_POINT_SIZE = 10
+const START_POINT_SIZE = 6
 const LANDING_POINT_SIZE = 5
 const HOIST_MOVE_POINT_SIZE = 2
-
 const UNIT_LABELS = { millimeters: "mm", centimeters: "cm", meters: "m" }
+const TAKEOFF_QUADRANTS = [
+  // Quadrants top-right and bottom-left, in black
+  (r) => `M0,0 L${r},0 A${r},${r} 0 0,0 0,${-r} Z`,
+  (r) => `M0,0 L${-r},0 A${r},${r} 0 0,0 0,${r} Z`,
+]
 
 /** Round tick values (1, 2, 5 x 10^n) between min and max */
 const getTicks = (min, max, count = 6) => {
@@ -230,22 +235,50 @@ const EnvelopeDiagram = ({
             )
           })}
 
-          {/* Start points */}
           {startTripsPoints.map((startTripPoint, index) => {
             const arm =
               direction === "longitudinal"
                 ? startTripPoint.arm.longitudinal
                 : startTripPoint.arm.lateral
+
+            const style = {
+              "--x": `${x(arm)}px`,
+              "--y": `${y(startTripPoint.weight)}px`,
+            }
+
+            if (index === 0) {
+              return (
+                <g
+                  className="container__envelopeDiagram--takeoffPoint"
+                  key={index}
+                  style={style}
+                >
+                  <circle
+                    className="container__envelopeDiagram--takeoffPoint--targetBase"
+                    r={TAKEOFF_POINT_SIZE}
+                  />
+                  {TAKEOFF_QUADRANTS.map((path, i) => (
+                    <path
+                      key={i}
+                      className="container__envelopeDiagram--takeoffPoint--targetQuadrant"
+                      d={path(TAKEOFF_POINT_SIZE)}
+                    />
+                  ))}
+                  <circle
+                    className="container__envelopeDiagram--takeoffPoint--targetOutline"
+                    r={TAKEOFF_POINT_SIZE}
+                  />
+                </g>
+              )
+            }
+
             return (
               <g
                 className="container__envelopeDiagram--startPoint"
                 key={index}
-                style={{
-                  "--x": `${x(arm)}px`,
-                  "--y": `${y(startTripPoint.weight)}px`,
-                }}
+                style={style}
               >
-                <circle r={TAKEOFF_POINT_SIZE} />
+                <circle r={START_POINT_SIZE} />
               </g>
             )
           })}

@@ -11,7 +11,7 @@ import { useGetAllAircraftTypes } from "../../hooks/useAircraftTypes"
 import { useSelector } from "react-redux"
 
 // Components
-import EnvelopeDiagram from "../../components/Balance/EnvelopeDiagram/EnvelopeDiagram"
+import EnvelopeDiagram from "./EnvelopeDiagram/EnvelopeDiagram"
 import BalanceSheet from "./BalanceSheet/BalanceSheet"
 import TripsTabs from "./TripsTabs/TripsTabs"
 
@@ -38,13 +38,14 @@ const computeTripsCog = ({
 
   for (const [index, trip] of trips.entries()) {
     const isLastTrip = index === trips.length - 1
+
     // Get payload weight and moments
     const payloadWeight = trip.configurationElements.weight
     const payloadMoments = trip.configurationElements.moments
 
     let fuelWeight = trip.fuel.startTotal
 
-    let fuelGroups = trip.fuel.startGroups
+      let fuelGroups = trip.fuel.startGroups
 
     let startPointFound = false
     let endPointFound = false

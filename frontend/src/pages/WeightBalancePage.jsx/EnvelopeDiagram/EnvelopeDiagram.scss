@@ -44,7 +44,6 @@
     cursor: crosshair;
   }
 
-
   &--extraEnvelope {
     fill: transparent;
     stroke: $text-color-2;
@@ -59,6 +58,24 @@
 
   &--segment {
     transition: d 0.4s ease-out;
+  }
+
+  &--takeoffPoint {
+    transform: translate(var(--x), var(--y));
+    transition: transform 0.4s ease-out;
+    &--targetBase {
+      fill: #ffd400;
+    }
+
+    &--targetQuadrant {
+      fill: #000;
+    }
+
+    &--targetOutline {
+      fill: none;
+      stroke: #000;
+      stroke-width: 1;
+    }
   }
 
   &--startPoint {

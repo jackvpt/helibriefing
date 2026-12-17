@@ -49,11 +49,14 @@ const configurationSchema = mongoose.Schema(
         },
       },
     ],
+    hoistSequence:{
+      type: Array,
+      default: []
+    },
     cogEnvelope: {
       type: String,
       default: "standard",
     },
-    avatarUrl: { type: String, default: null },
     noSeatImage: {
       url: { type: String, default: null },
       min_longitudinal: { type: Number, default: null },
