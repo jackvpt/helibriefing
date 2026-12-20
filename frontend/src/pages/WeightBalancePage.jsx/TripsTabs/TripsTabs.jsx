@@ -2,7 +2,7 @@
 import "./TripsTabs.scss"
 
 // React
-import { Fragment, useState } from "react"
+import { Fragment, useEffect, useState } from "react"
 
 // React
 import { useSelector, useDispatch } from "react-redux"
@@ -91,6 +91,10 @@ const TripsTabs = () => {
     const fuelAfterSequence = weightBalance.trips[index + 1].fuel.startTotal
     return fuelBeforeSequence < fuelAfterSequence
   }
+
+  useEffect(() => {
+    if (!hasTripHoistSequence) setInfoDisplayMode("balanceSheet")
+  }, [hasTripHoistSequence])
 
   return (
     <div className="container__tripsTabs">

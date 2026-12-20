@@ -20,36 +20,36 @@ import { createSlice } from "@reduxjs/toolkit"
  * @property {Moment} moment - Aircraft moments.
  */
 
-const tripsInitialState = [
-    {
-      configurationElements: {
-        elements: [],
-        weight: 0,
-        moments: { longitudinal: 0, lateral: 0 },
-      },
-      fuel: {
-        startGroups: [],
-        startTotal: 0,
-        endGroups: [],
-        endTotal: 0,
-      },
-      start: {
-        weight: 0,
-        arm: { longitudinal: 0, lateral: 0 },
-        moments: { longitudinal: 0, lateral: 0 },
-      },
-      end: {
-        weight: 0,
-        arm: { longitudinal: 0, lateral: 0 },
-        moments: { longitudinal: 0, lateral: 0 },
-      },
-      zeroFuel: {
-        weight: 0,
-        arm: { longitudinal: 0, lateral: 0 },
-        moments: { longitudinal: 0, lateral: 0 },
-      },
+const createInitialTrips = () => [
+  {
+    configurationElements: {
+      elements: [],
+      weight: 0,
+      moments: { longitudinal: 0, lateral: 0 },
     },
-  ]
+    fuel: {
+      startGroups: [],
+      startTotal: 0,
+      endGroups: [],
+      endTotal: 0,
+    },
+    start: {
+      weight: 0,
+      arm: { longitudinal: 0, lateral: 0 },
+      moments: { longitudinal: 0, lateral: 0 },
+    },
+    end: {
+      weight: 0,
+      arm: { longitudinal: 0, lateral: 0 },
+      moments: { longitudinal: 0, lateral: 0 },
+    },
+    zeroFuel: {
+      weight: 0,
+      arm: { longitudinal: 0, lateral: 0 },
+      moments: { longitudinal: 0, lateral: 0 },
+    },
+  },
+]
 
 /**
  * Initial state of the weight & balance slice.
@@ -76,7 +76,7 @@ const initialState = {
   // Index of the currently selected trip.
   selectedTrip: 0,
 
-  trips: tripsInitialState,
+  trips: createInitialTrips(),
 
   // Array of hoist sequences, each representing a step in the hoisting process.
   hoistSequences: [],
@@ -135,6 +135,21 @@ const weightBalanceSlice = createSlice({
       state.configuration.weight = action.payload.weight
       state.configuration.moments = action.payload.moments
       state.configuration.hoistSequence = action.payload.hoistSequence || []
+      state.selectedTrip = 0
+
+      console.log(state.trips)
+      const [initialTrip] = createInitialTrips()
+      state.trips = [
+        {
+          ...initialTrip,
+          fuel: {
+            ...initialTrip.fuel,
+            startGroups: state.trips[0].fuel.startGroups,
+            endGroups: state.trips[0].fuel.endGroups,
+          },
+        },
+      ]
+      state.hoistSequences = []
       recomputeTotals(state)
     },
 
@@ -207,7 +222,7 @@ const weightBalanceSlice = createSlice({
 
       // Delete hoist sequence
       state.hoistSequences = state.hoistSequences.filter(
-        (sequence) => sequence.tripBefore !== index ,
+        (sequence) => sequence.tripBefore !== index,
       )
 
       state.selectedTrip = Math.min(state.selectedTrip, state.trips.length - 1)
@@ -277,13 +292,12 @@ const weightBalanceSlice = createSlice({
     /** @param {{ phase: string, group: Object, value: number }} action.payload */
     updateFuelGroups: (state, action) => {
       const { selectedTrip, phase, group, value } = action.payload
-
       const groupsKey = phase === "start" ? "startGroups" : "endGroups"
       const totalKey = phase === "start" ? "startTotal" : "endTotal"
-
       const target = state.trips[selectedTrip].fuel[groupsKey].find(
         (grp) => grp.abbreviatedName === group,
       )
+
       if (!target) return
 
       target.value = Number(value) || 0
@@ -291,7 +305,6 @@ const weightBalanceSlice = createSlice({
       state.trips[selectedTrip].fuel[totalKey] = state.trips[selectedTrip].fuel[
         groupsKey
       ].reduce((sum, grp) => sum + (grp.value || 0), 0)
-
       recomputeTotals(state)
     },
   },

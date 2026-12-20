@@ -7,8 +7,8 @@ import { useSelector } from "react-redux"
 // FontAwesome
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import {
-  faPersonCircleMinus,
-  faPersonCirclePlus,
+  faCircleMinus,
+  faCirclePlus,
   faPersonWalkingArrowRight,
 } from "@fortawesome/free-solid-svg-icons"
 
@@ -21,12 +21,12 @@ const HoistSequence = () => {
       <div className="container__balanceSequence--steps">
         {hoistSequence.map((move, index) => {
           let iconA = null
-          if (move[0] === "outboard") iconA = faPersonCirclePlus
-          else if (move[1] === "outboard") iconA = faPersonCircleMinus
+          if (move[0] === "outboard") iconA = faCirclePlus
+          else if (move[1] === "outboard") iconA = faCircleMinus
           else iconA = faPersonWalkingArrowRight
 
           let iconB = null
-          if (move[2] === "outboard") iconB = faPersonCircleMinus
+          if (move[2] === "outboard") iconB = faCircleMinus
           else if (move[2]) iconB = faPersonWalkingArrowRight
 
           return (

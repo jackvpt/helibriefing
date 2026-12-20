@@ -61,7 +61,6 @@ const ConfigurationCard = ({ configuration }) => {
       ),
     )
     dispatch(setCogEnvelope(configuration.cogEnvelope))
-
   }
 
   return (
