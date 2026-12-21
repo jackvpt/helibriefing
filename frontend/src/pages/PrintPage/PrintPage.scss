@@ -1,14 +1,32 @@
-@use "../../styles/utils" as *;
-
 .container__printPage {
   display: flex;
-  flex-direction: row;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 1rem;
-  height:100%;
+  flex-direction: column;
+  height: 100vh;
 
-  @include responsive-tablet {
-    flex-direction: row;
+  &--toolbar {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    padding: 0.5rem 1rem;
+
+    a.disabled {
+      pointer-events: none;
+      opacity: 0.5;
+    }
+  }
+
+  &--preview {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    background: #888;
+
+    canvas {
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+    }
   }
 }

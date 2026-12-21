@@ -108,7 +108,7 @@ const Navbar = () => {
           />
         </NavLink>
         <NavLink
-          to="/printPage"
+          to="/printpage"
           className={({ isActive }) =>
             `container__navbar-button ${
               isActive ? "active" : ""

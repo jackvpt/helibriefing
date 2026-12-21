@@ -31,6 +31,7 @@
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "react-i18next": "^17.1.12",
+    "react-pdf": "^11.1.0",
     "react-redux": "^9.2.0",
     "react-router-dom": "^7.6.0",
     "recharts": "^3.10.1",

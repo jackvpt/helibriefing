@@ -16,6 +16,7 @@ import Navbar from "../components/NavBar/NavBar"
 import AircraftPage from "../pages/AircraftPage/AircraftPage"
 import ConfigurationPage from "../pages/ConfigurationPage/ConfigurationPage"
 import WeightBalancePage from "../pages/WeightBalancePage.jsx/WeightBalancePage"
+import PrintPage from "../pages/PrintPage/PrintPage"
 
 /**
  * Router — application router component using React Router v6.
@@ -51,6 +52,7 @@ const Router = () => {
                 <Route path="/aircraft" element={<AircraftPage />} />
                 <Route path="/configuration" element={<ConfigurationPage />} />
                 <Route path="/weightbalance" element={<WeightBalancePage />} />
+                <Route path="/printpage" element={<PrintPage />} />
 
                 {/* Logged-in users shouldn't see login —
                   redirect them back to the dashboard instead */}
