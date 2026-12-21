@@ -202,12 +202,18 @@ const weightBalanceSlice = createSlice({
         end: { weight: 0, moments: { longitudinal: 0, lateral: 0 } },
       })
 
-      // Add hoist sequence
-      state.hoistSequences.push({
-        active: false,
-        tripBefore: state.selectedTrip,
-        sequenceSteps: state.configuration.hoistSequence,
-      })
+      // Add hoist sequence if not existing
+      if (
+        !state.hoistSequences.find(
+          (sequence) => sequence.tripBefore === state.selectedTrip,
+        )
+      ) {
+        state.hoistSequences.push({
+          active: false,
+          tripBefore: state.selectedTrip,
+          sequenceSteps: state.configuration.hoistSequence,
+        })
+      }
 
       recomputeTotals(state)
       state.selectedTrip = state.trips.length - 1
@@ -221,9 +227,10 @@ const weightBalanceSlice = createSlice({
       }
 
       // Delete hoist sequence
-      state.hoistSequences = state.hoistSequences.filter(
-        (sequence) => sequence.tripBefore !== index,
-      )
+      state.hoistSequences = state.hoistSequences
+        .filter((sequence) => sequence.tripBefore !== index - 1)
+        .sort((a, b) => a.tripBefore - b.tripBefore)
+        .map((sequence, i) => ({ ...sequence, tripBefore: i }))
 
       state.selectedTrip = Math.min(state.selectedTrip, state.trips.length - 1)
     },
