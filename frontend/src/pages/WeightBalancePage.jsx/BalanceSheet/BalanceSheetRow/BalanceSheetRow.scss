@@ -1,4 +1,4 @@
-@use "../../../styles/utils" as *;
+@use "../../../../styles/utils" as *;
 
 .container__balanceSheetRow {
   display: flex;
@@ -14,7 +14,7 @@
   }
 
   &--item {
-    width: 5rem;
+    width: 7rem;
   }
   &--weight {
     width: 4rem;
@@ -42,11 +42,15 @@
   text-align: center;
   text-transform: uppercase;
   font-weight: bold;
-  border-bottom: 2px solid $text-color-2;
 }
 
 .row--total {
   text-transform: uppercase;
   font-weight: bold;
-  border-top: 2px solid $text-color-2;
+}
+
+.row--bottomLine{
+  padding:0;
+  height:0;
+  border-bottom: 2px solid $text-color-2;
 }

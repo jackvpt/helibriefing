@@ -1,0 +1,109 @@
+const BalanceSheetContent = ({ data, Row, Container }) => {
+  const {
+    selectedTrip,
+    nbTrips,
+    aircraft,
+    emptyEquipped,
+    elements,
+    payload,
+    zeroFuel,
+    start,
+    end,
+  } = data
+
+  return (
+    <Container>
+      {/* Header row */}
+      <Row
+      category="header"
+        item="Item"
+        weight="Weight"
+        momentLongitudinal="Moment long."
+        armLongitudinal="Arm Long."
+        momentLateral="Moment lat."
+        armLateral="Arm lat."
+        type="header"
+      />
+
+      {/* Aircraft */}
+      <Row
+        category="row"
+        item="Aircraft"
+        weight={aircraft.weight}
+        momentLongitudinal={aircraft.moments.longitudinal}
+        momentLateral={aircraft.moments.lateral}
+      />
+
+      {/* Empty equipped row */}
+      <Row
+        category="total"
+        item="Empty equipped"
+        weight={emptyEquipped.weight}
+        momentLongitudinal={emptyEquipped.moments.longitudinal}
+        momentLateral={emptyEquipped.moments.lateral}
+      />
+
+      {/* Elements rows */}
+      {elements.map((element, index) => (
+        <Row
+          key={index}
+          category="row"
+          item={element.name}
+          weight={element.weight}
+          momentLongitudinal={element.moments.longitudinal}
+          armLongitudinal={element.arm.longitudinal}
+          momentLateral={element.moments.lateral}
+          armLateral={element.arm.lateral}
+        />
+      ))}
+
+      {/* Payload row */}
+      <Row
+        category="total"
+        item="Payload"
+        weight={payload.weight}
+        momentLongitudinal={payload.moments.longitudinal}
+        momentLateral={payload.moments.lateral}
+        type="total"
+      />
+
+      {/* Zero fuel row */}
+      <Row
+        category="total"
+        item="Zero fuel"
+        weight={zeroFuel.weight}
+        momentLongitudinal={zeroFuel.moments.longitudinal}
+        armLongitudinal={zeroFuel.arm.longitudinal}
+        momentLateral={zeroFuel.moments.lateral}
+        armLateral={zeroFuel.arm.lateral}
+        type="total"
+      />
+
+      {/* Trip start row */}
+      <Row
+        category="total"
+        item={selectedTrip === 0 ? "Take-off" : "Trip start"}
+                weight={start.weight}
+        momentLongitudinal={start.moments.longitudinal}
+        armLongitudinal={start.arm.longitudinal}
+        momentLateral={start.moments.lateral}
+        armLateral={start.arm.lateral}
+        type="total"
+      />
+
+      {/* Trip end row */}
+      <Row
+        category="total"
+        item={selectedTrip === nbTrips - 1 ? "Landing" : "Trip end"}
+        weight={end.weight}
+        momentLongitudinal={end.moments.longitudinal}
+        armLongitudinal={end.arm.longitudinal}
+        momentLateral={end.moments.lateral}
+        armLateral={end.arm.lateral}
+        type="total"
+      />
+    </Container>
+  )
+}
+
+export default BalanceSheetContent

@@ -1,18 +1,39 @@
 // PDF
 import { Document, Page, View, Text, StyleSheet } from "@react-pdf/renderer"
 
+// Components
+import BalanceSheetContent from "../../WeightBalancePage.jsx/BalanceSheet/BalanceSheetContent/BalanceSheetContent"
+import BalanceSheetRowPDF from "../../WeightBalancePage.jsx/BalanceSheet/BalanceSheetRow/BalanceSheetRowPDF"
+
+// Utils
+import { getBalanceSheetData } from "../../../utils/balanceSheetCalculations"
+
 const styles = StyleSheet.create({
-  page: { padding: 30, fontSize: 10 },
-  h1: { fontSize: 16, marginBottom: 8 },
-  h2: { fontSize: 12, marginTop: 14, marginBottom: 6 },
-  headerRow: {
-    flexDirection: "row",
-    borderBottom: "1pt solid #000",
-    fontWeight: "bold",
+  page: {
+    padding: 30,
+    paddingBottom: 40,
+    fontSize: 10,
   },
-  row: { flexDirection: "row", borderBottom: "0.5pt solid #999" },
-  cell: { flex: 1, padding: 3 },
-  cellRight: { flex: 1, padding: 3, textAlign: "right" },
+  h1: {
+    fontSize: 16,
+    marginBottom: 12,
+  },
+  h2: {
+    fontSize: 12,
+    marginBottom: 6,
+  },
+  columns: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+  },
+  columnLeft: {
+    flex: 1,
+    marginRight: 10,
+  },
+  columnRight: {
+    flex: 1,
+    marginLeft: 10,
+  },
   footer: {
     position: "absolute",
     bottom: 15,
@@ -24,19 +45,43 @@ const styles = StyleSheet.create({
   },
 })
 
-const PrintDocument = ({ selectedAircraft }) => {
-  return (
-    <Document title={`Masse et centrage `}>
-      {/* Page 1 : tableau */}
-      <Page size="A4" orientation="landscape" style={styles.page}>
-        <Text style={styles.h1}>{selectedAircraft.registration}</Text>
+const PrintDocument = ({ selectedAircraft, weightBalance }) => {
+  // Balance sheet data
+  const balanceSheetData = getBalanceSheetData(weightBalance)
 
-        <View style={styles.headerRow} fixed>
-          <Text style={styles.cell}>Item</Text>
-          <Text style={styles.cellRight}>Weight</Text>
-          <Text style={styles.cellRight}>Arm</Text>
+ return (
+    <Document title="Masse et centrage">
+      <Page size="A4" orientation="landscape" style={styles.page}>
+
+        {/* Full-width title */}
+        <Text style={styles.h1}>
+          {selectedAircraft.registration} - Weight & Balance
+        </Text>
+
+        {/* Two columns */}
+        <View style={styles.columns}>
+
+          {/* Left column */}
+          <View style={styles.columnLeft}>
+            <Text style={styles.h2}>Balance sheet</Text>
+
+            <BalanceSheetContent
+              data={balanceSheetData}
+              Row={BalanceSheetRowPDF}
+              Container={View}
+            />
+          </View>
+
+          {/* Right column */}
+          <View style={styles.columnRight}>
+            <Text style={styles.h2}>CG envelope</Text>
+
+            {/* CG chart */}
+          </View>
+
         </View>
 
+        {/* Footer */}
         <Text
           style={styles.footer}
           fixed
@@ -44,6 +89,7 @@ const PrintDocument = ({ selectedAircraft }) => {
             `${pageNumber} / ${totalPages}`
           }
         />
+
       </Page>
     </Document>
   )

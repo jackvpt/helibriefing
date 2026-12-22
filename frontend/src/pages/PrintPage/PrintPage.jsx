@@ -14,7 +14,7 @@ import PrintDocument from "./PrintDocument/PrintDocument"
 
 pdfjs.GlobalWorkerOptions.workerSrc = new URL(
   "pdfjs-dist/build/pdf.worker.min.mjs",
-  import.meta.url,
+  import.meta.url
 ).toString()
 
 const PREVIEW_WIDTH = 700
@@ -23,17 +23,27 @@ const PrintPage = () => {
   const [numPages, setNumPages] = useState(0)
 
   const selectedAircraft = useSelector((state) => state.settings.selectedAircraft)
-  const docPdf = useMemo(() => <PrintDocument selectedAircraft={selectedAircraft} />, [selectedAircraft])
+  const weightBalance = useSelector((state) => state.weightBalance)
 
-  // Generates the PDF (blob + url) and regenerates it when docPdf changes
+  const docPdf = useMemo(() => (
+    <PrintDocument
+      selectedAircraft={selectedAircraft}
+      weightBalance={weightBalance}
+    />
+  ), [selectedAircraft, weightBalance])
+
   const [instance, updateInstance] = usePDF()
+
+  // Regenerate the PDF when the document data changes
   useEffect(() => {
     updateInstance(docPdf)
   }, [docPdf, updateInstance])
 
   const handleOpen = () => {
-    // TODO : Capacitor Filesystem + Share en natif (instance.blob)
-    if (instance.url) window.open(instance.url, "_blank")
+    // TODO: Capacitor Filesystem + Share for native platforms
+    if (instance.url) {
+      window.open(instance.url, "_blank")
+    }
   }
 
   const isReady = Boolean(instance.url) && !instance.loading && !instance.error
@@ -58,7 +68,7 @@ const PrintPage = () => {
 
       {instance.error && <pre>{String(instance.error)}</pre>}
 
-      {/* Preview rendered in canvas: independent of the browser PDF viewer */}
+      {/* Preview rendered independently of the browser PDF viewer */}
       {isReady && (
         <div className="container__printPage--preview">
           <PdfDocument
