@@ -23,10 +23,51 @@
     align-items: center;
     gap: 1rem;
     padding: 1rem;
-    background: #888;
+    // background: #888;
 
     canvas {
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+    }
+  }
+}
+
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 0;
+  }
+
+  body * {
+    visibility: hidden;
+  }
+
+  .container__printPage--preview,
+  .container__printPage--preview * {
+    visibility: visible;
+  }
+
+  .container__printPage--preview {
+    position: absolute;
+    inset: 0 0 auto 0;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+
+    .react-pdf__Page {
+      min-width: 0 !important;
+      min-height: 0 !important;
+      margin: 0;
+      break-after: page;
+
+      &:last-child {
+        break-after: auto;
+      }
+    }
+
+    canvas {
+      width: 100% !important;
+      height: auto !important;
+      max-height: 100vh;
     }
   }
 }

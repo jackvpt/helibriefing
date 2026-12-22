@@ -14,6 +14,7 @@ import useEnvelopeData from "../../hooks/useEnvelopeData"
 
 // Components
 import PrintDocument from "./PrintDocument/PrintDocument"
+import CustomButton from "../../components/SubComponents/CustomButton/CustomButton"
 
 pdfjs.GlobalWorkerOptions.workerSrc = new URL(
   "pdfjs-dist/build/pdf.worker.min.mjs",
@@ -21,6 +22,7 @@ pdfjs.GlobalWorkerOptions.workerSrc = new URL(
 ).toString()
 
 const PREVIEW_WIDTH = 700
+const FILE_NAME = "weight-balance.pdf"
 
 const PrintPage = () => {
   const [numPages, setNumPages] = useState(0)
@@ -50,32 +52,31 @@ const PrintPage = () => {
     if (docPdf) updateInstance(docPdf)
   }, [docPdf, updateInstance])
 
-  const handleOpen = () => {
-    // TODO: Capacitor Filesystem + Share for native platforms
-    if (instance.url) {
-      window.open(instance.url, "_blank")
-    }
-  }
-
   const isReady =
     Boolean(docPdf && instance.url) && !instance.loading && !instance.error
+
+  const handleDownload = () => {
+    if (!isReady) return
+
+    const link = document.createElement("a")
+    link.href = instance.url
+    link.download = FILE_NAME
+    link.click()
+  }
+
+  // Open the print dialog
+const handlePrint = () => window.print()
 
   return (
     <div className="container__printPage">
       <div className="container__printPage--toolbar">
-        <a
-          className={isReady ? "" : "disabled"}
-          href={isReady ? instance.url : undefined}
-          download="weight-balance.pdf"
-        >
-          Download PDF
-        </a>
-
-        <button onClick={handleOpen} disabled={!isReady}>
-          Open
-        </button>
-
-        {instance.loading && <span>Generating...</span>}
+        <CustomButton
+          label={instance.loading ? "Generating..." : "Download PDF"}
+          loading={instance.loading}
+          disabled={!isReady}
+          onClick={handleDownload}
+        />
+        <CustomButton label="Print" disabled={!isReady} onClick={handlePrint} />
       </div>
 
       {instance.error && <pre>{String(instance.error)}</pre>}
@@ -90,13 +91,14 @@ const PrintPage = () => {
             error="Unable to display the preview."
           >
             {Array.from({ length: numPages }, (_, i) => (
-              <PdfPage
-                key={i}
-                pageNumber={i + 1}
-                width={PREVIEW_WIDTH}
-                renderTextLayer={false}
-                renderAnnotationLayer={false}
-              />
+<PdfPage
+  key={i}
+  pageNumber={i + 1}
+  width={PREVIEW_WIDTH}
+  devicePixelRatio={3}
+  renderTextLayer={false}
+  renderAnnotationLayer={false}
+/>
             ))}
           </PdfDocument>
         </div>

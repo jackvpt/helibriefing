@@ -50,54 +50,83 @@ const styles = StyleSheet.create({
 })
 
 const PrintDocument = ({ selectedAircraft, weightBalance, diagramProps }) => {
-  // Balance sheet data
-  const balanceSheetData = getBalanceSheetData(weightBalance)
+  const { nbTrips } = getBalanceSheetData(weightBalance)
+
+  // Balance sheet data, one per trip
+  const tripsData = Array.from({ length: nbTrips }, (_, tripIndex) =>
+    getBalanceSheetData({ ...weightBalance, selectedTrip: tripIndex }),
+  )
+
+  const renderBalanceSheet = (index, data) =>
+    data && (
+      <>
+        <Text style={styles.h2}>{`Balance sheet ${nbTrips>1 ? `- Trip ${index + 1}` : ""}`}</Text>
+        <BalanceSheetContent
+          data={data}
+          Row={BalanceSheetRowPDF}
+          Container={View}
+        />
+      </>
+    )
+
+  const envelopes = (
+    <>
+      <Text style={styles.h2}>COG envelope</Text>
+      <EnvelopeDiagramPDF
+        {...diagramProps}
+        direction="longitudinal"
+        points={diagramProps.cogLongitudinalPoints}
+      />
+      <EnvelopeDiagramPDF
+        {...diagramProps}
+        direction="lateral"
+        points={diagramProps.cogLateralPoints}
+      />
+    </>
+  )
+
+  // Page 1: envelopes + first trip
+  const [firstTrip, ...otherTrips] = tripsData
+  const pages = [{ left: envelopes, right: renderBalanceSheet(0, firstTrip) }]
+
+  // Following pages: two trips per page
+  for (let index = 0; index < otherTrips.length; index += 2) {
+    pages.push({
+      left: renderBalanceSheet(index + 1, otherTrips[index]),
+      right: renderBalanceSheet(index + 2, otherTrips[index + 1]),
+    })
+  }
 
   return (
-    <Document title="Masse et centrage">
-      <Page size="A4" orientation="landscape" style={styles.page}>
-        {/* Full-width title */}
-        <Text style={styles.h1}>
-          {selectedAircraft.registration} - Weight & Balance
-        </Text>
+    <Document title="Weight & Balance">
+      {pages.map(({ left, right }, pageIndex) => (
+        <Page
+          key={pageIndex}
+          size="A4"
+          orientation="landscape"
+          style={styles.page}
+        >
+          {/* Full-width title */}
+          <Text style={styles.h1}>
+            {selectedAircraft.registration} - Weight & Balance
+          </Text>
 
-        {/* Two columns */}
-        <View style={styles.columns}>
-          {/* Left column */}
-          <View style={styles.columnLeft}>
-            <Text style={styles.h2}>COG envelope</Text>
-            <EnvelopeDiagramPDF
-              {...diagramProps}
-              direction="longitudinal"
-              points={diagramProps.cogLongitudinalPoints}
-            />
-            <EnvelopeDiagramPDF
-              {...diagramProps}
-              direction="lateral"
-              points={diagramProps.cogLateralPoints}
-            />
+          {/* Two columns */}
+          <View style={styles.columns}>
+            <View style={styles.columnLeft}>{left}</View>
+            <View style={styles.columnRight}>{right}</View>
           </View>
 
-          {/* Right column */}
-          <View style={styles.columnRight}>
-            <Text style={styles.h2}>Balance sheet</Text>
-            <BalanceSheetContent
-              data={balanceSheetData}
-              Row={BalanceSheetRowPDF}
-              Container={View}
-            />
-          </View>
-        </View>
-
-        {/* Footer */}
-        <Text
-          style={styles.footer}
-          fixed
-          render={({ pageNumber, totalPages }) =>
-            `${pageNumber} / ${totalPages}`
-          }
-        />
-      </Page>
+          {/* Footer */}
+          <Text
+            style={styles.footer}
+            fixed
+            render={({ pageNumber, totalPages }) =>
+              `${pageNumber} / ${totalPages}`
+            }
+          />
+        </Page>
+      ))}
     </Document>
   )
 }

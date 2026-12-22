@@ -74,7 +74,7 @@ const BalanceSheetContent = ({ data, Row, Container }) => {
       />
 
       {/* Bottom line */}
-      <Row />
+      {payload.weight > 0 && <Row />}
 
       {/* Zero fuel row */}
       <Row
@@ -89,7 +89,7 @@ const BalanceSheetContent = ({ data, Row, Container }) => {
       />
 
       {/* Bottom line */}
-      <Row />
+      {zeroFuel.weight > 0 && <Row />}
 
       {/* Trip start row */}
       <Row
@@ -104,7 +104,7 @@ const BalanceSheetContent = ({ data, Row, Container }) => {
       />
 
       {/* Bottom line */}
-      <Row />
+      {start.weight > 0 && <Row />}
 
       {/* Trip end row */}
       <Row
