@@ -7,6 +7,7 @@ import { useSelector } from "react-redux"
 // Components
 import BalanceSheetRow from "./BalanceSheetRow/BalanceSheetRow"
 import { getBalanceSheetData } from "../../../utils/balanceSheetCalculations"
+import BalanceSheetContent from "./BalanceSheetContent/BalanceSheetContent"
 
 // Utils
 
@@ -14,21 +15,19 @@ const BalanceSheet = () => {
   // Store
   const weightBalance = useSelector((state) => state.weightBalance)
 
-  const {
-    selectedTrip,
-    nbTrips,
-    emptyEquipped,
-    elements,
-    payload,
-    zeroFuel,
-    start,
-    end,
-  } = getBalanceSheetData(weightBalance)
+  const balanceSheetData  = getBalanceSheetData(weightBalance)
 
   return (
     <div className="container__balanceSheet">
+
+            <BalanceSheetContent
+              data={balanceSheetData}
+              Row={BalanceSheetRow}
+              Container={"div"}
+            />
+
       {/* Header */}
-      <BalanceSheetRow
+      {/* <BalanceSheetRow
         category="header"
         item="Item"
         weight="Weight"
@@ -36,46 +35,46 @@ const BalanceSheet = () => {
         momentLongitudinal="Moment Long."
         armLateral="Arm Lat."
         momentLateral="Moment Lat."
-      />
+      /> */}
 
       {/* Aircraft */}
-      <BalanceSheetRow
+      {/* <BalanceSheetRow
         category="row"
         item="Aircraft"
         weight={weightBalance.aircraft.weight}
         momentLongitudinal={weightBalance.aircraft.moments.longitudinal}
         momentLateral={weightBalance.aircraft.moments.lateral}
-      />
+      /> */}
 
       {/* Bottom Line */}
-      <BalanceSheetRow />
+      {/* <BalanceSheetRow /> */}
 
       {/* Configuration */}
-      <BalanceSheetRow
+      {/* <BalanceSheetRow
         category="row"
         item="Configuration"
         weight={weightBalance.configuration.weight.value}
         momentLongitudinal={weightBalance.configuration.moments.longitudinal}
         momentLateral={weightBalance.configuration.moments.lateral}
-      />
+      /> */}
 
       {/* Bottom Line */}
-      <BalanceSheetRow />
+      {/* <BalanceSheetRow /> */}
 
       {/* Empty Equipped */}
-      <BalanceSheetRow
+      {/* <BalanceSheetRow
         category="total"
         item="Empty Equipped"
         weight={emptyEquipped.weight}
         momentLongitudinal={emptyEquipped.moments.longitudinal}
         momentLateral={emptyEquipped.moments.lateral}
-      />
+      /> */}
 
       {/* Bottom Line */}
-      <BalanceSheetRow />
+      {/* <BalanceSheetRow /> */}
 
       {/* Configuration Elements */}
-      {elements.map((element, index) => (
+      {/* {elements.map((element, index) => (
         <BalanceSheetRow
           key={index}
           category="row"
@@ -86,25 +85,25 @@ const BalanceSheet = () => {
           armLateral={element.arm?.lateral}
           momentLateral={element.moments?.lateral}
         />
-      ))}
+      ))} */}
 
       {/* Bottom Line */}
-      <BalanceSheetRow />
+      {/* <BalanceSheetRow /> */}
 
       {/* Payload */}
-      <BalanceSheetRow
+      {/* <BalanceSheetRow
         category="total"
         item="Payload"
         weight={payload.weight}
         momentLongitudinal={payload.moments.longitudinal}
         momentLateral={payload.moments.lateral}
-      />
+      /> */}
 
       {/* Bottom Line */}
-      <BalanceSheetRow />
+      {/* <BalanceSheetRow /> */}
 
       {/* Zero fuel */}
-      <BalanceSheetRow
+      {/* <BalanceSheetRow
         category="total"
         item="Zero fuel"
         weight={zeroFuel.weight}
@@ -112,13 +111,13 @@ const BalanceSheet = () => {
         momentLongitudinal={zeroFuel.moments.longitudinal}
         armLateral={zeroFuel.arm.lateral}
         momentLateral={zeroFuel.moments.lateral}
-      />
+      /> */}
 
       {/* Bottom Line */}
-      <BalanceSheetRow />
+      {/* <BalanceSheetRow /> */}
 
       {/* Trip start */}
-      <BalanceSheetRow
+      {/* <BalanceSheetRow
         category="total"
         item={selectedTrip === 0 ? "Take-off" : "Trip start"}
         weight={start.weight}
@@ -126,13 +125,13 @@ const BalanceSheet = () => {
         momentLongitudinal={start.moments.longitudinal}
         armLateral={start.arm.lateral}
         momentLateral={start.moments.lateral}
-      />
+      /> */}
 
       {/* Bottom Line */}
-      <BalanceSheetRow />
+      {/* <BalanceSheetRow /> */}
 
       {/* Trip end */}
-      <BalanceSheetRow
+      {/* <BalanceSheetRow
         category="total"
         item={selectedTrip === nbTrips - 1 ? "Landing" : "Trip end"}
         weight={end.weight}
@@ -140,7 +139,10 @@ const BalanceSheet = () => {
         momentLongitudinal={end.moments.longitudinal}
         armLateral={end.arm.lateral}
         momentLateral={end.moments.lateral}
-      />
+      /> */}
+
+
+
     </div>
   )
 }

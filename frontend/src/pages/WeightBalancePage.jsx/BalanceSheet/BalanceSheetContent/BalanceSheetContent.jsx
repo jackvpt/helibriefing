@@ -15,7 +15,7 @@ const BalanceSheetContent = ({ data, Row, Container }) => {
     <Container>
       {/* Header row */}
       <Row
-      category="header"
+        category="header"
         item="Item"
         weight="Weight"
         momentLongitudinal="Moment long."
@@ -24,6 +24,9 @@ const BalanceSheetContent = ({ data, Row, Container }) => {
         armLateral="Arm lat."
         type="header"
       />
+
+      {/* Bottom line */}
+      <Row />
 
       {/* Aircraft */}
       <Row
@@ -42,6 +45,9 @@ const BalanceSheetContent = ({ data, Row, Container }) => {
         momentLongitudinal={emptyEquipped.moments.longitudinal}
         momentLateral={emptyEquipped.moments.lateral}
       />
+
+      {/* Bottom line */}
+      <Row />
 
       {/* Elements rows */}
       {elements.map((element, index) => (
@@ -67,6 +73,9 @@ const BalanceSheetContent = ({ data, Row, Container }) => {
         type="total"
       />
 
+      {/* Bottom line */}
+      <Row />
+
       {/* Zero fuel row */}
       <Row
         category="total"
@@ -79,17 +88,23 @@ const BalanceSheetContent = ({ data, Row, Container }) => {
         type="total"
       />
 
+      {/* Bottom line */}
+      <Row />
+
       {/* Trip start row */}
       <Row
         category="total"
         item={selectedTrip === 0 ? "Take-off" : "Trip start"}
-                weight={start.weight}
+        weight={start.weight}
         momentLongitudinal={start.moments.longitudinal}
         armLongitudinal={start.arm.longitudinal}
         momentLateral={start.moments.lateral}
         armLateral={start.arm.lateral}
         type="total"
       />
+
+      {/* Bottom line */}
+      <Row />
 
       {/* Trip end row */}
       <Row

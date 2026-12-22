@@ -2,21 +2,27 @@
 import { View, Text, StyleSheet } from "@react-pdf/renderer"
 
 const styles = StyleSheet.create({
+  bottomLine: {
+    borderBottom: "1pt solid #000",
+  },
   row: {
     flexDirection: "row",
     borderBottom: "0.5pt solid #999",
-    minHeight: 15,
+    minHeight: 18,
     alignItems: "center",
     fontSize: 8,
   },
   header: {
-    backgroundColor: "#333333",
+    backgroundColor: "#11487e",
     color: "#ffffff",
     fontWeight: "bold",
+    textAlign: "center",
+    textTransform: "uppercase",
   },
   total: {
-    backgroundColor: "#e5e5e5",
+    backgroundColor: "#dbebff",
     fontWeight: "bold",
+    textTransform: "uppercase",
   },
   item: {
     width: "25%",
@@ -40,41 +46,44 @@ const styles = StyleSheet.create({
 })
 
 const BalanceSheetRowPDF = ({
-  category = "row",
-  item,
-  weight,
-  armLongitudinal,
-  momentLongitudinal,
-  armLateral,
-  momentLateral,
+  category = "bottomLine",
+  item = "",
+  weight = 0,
+  armLongitudinal = "",
+  momentLongitudinal = "",
+  armLateral = "",
+  momentLateral = "",
 }) => {
+  if (category !== "bottomLine" && (!weight || weight === 0)) return null
+
   const formatValue = (value) => {
     if (value === undefined || value === null || value === "") {
       return ""
     }
 
-    return typeof value === "number"
-      ? value.toLocaleString("en-GB", {
-          maximumFractionDigits: 2,
-        })
-      : value
+    return value
   }
 
   return (
     <View
       wrap={false}
       style={[
-        styles.row,
-        category === "header" ? styles.header : {},
-        category === "total" ? styles.total : {},
+        category !== "bottomLine" && styles.row,
+        category === "header" && styles.header,
+        category === "total" && styles.total,
+        category === "bottomLine" && styles.bottomLine,
       ]}
     >
-      <Text style={styles.item}>{item}</Text>
-      <Text style={styles.weight}>{formatValue(weight)}</Text>
-      <Text style={styles.arm}>{formatValue(armLongitudinal)}</Text>
-      <Text style={styles.moment}>{formatValue(momentLongitudinal)}</Text>
-      <Text style={styles.arm}>{formatValue(armLateral)}</Text>
-      <Text style={styles.moment}>{formatValue(momentLateral)}</Text>
+      {category !== "bottomLine" && (
+        <>
+          <Text style={styles.item}>{item}</Text>
+          <Text style={styles.weight}>{formatValue(weight)}</Text>
+          <Text style={styles.arm}>{formatValue(armLongitudinal)}</Text>
+          <Text style={styles.moment}>{formatValue(momentLongitudinal)}</Text>
+          <Text style={styles.arm}>{formatValue(armLateral)}</Text>
+          <Text style={styles.moment}>{formatValue(momentLateral)}</Text>
+        </>
+      )}
     </View>
   )
 }
