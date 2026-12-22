@@ -137,7 +137,6 @@ const weightBalanceSlice = createSlice({
       state.configuration.hoistSequence = action.payload.hoistSequence || []
       state.selectedTrip = 0
 
-      console.log(state.trips)
       const [initialTrip] = createInitialTrips()
       state.trips = [
         {

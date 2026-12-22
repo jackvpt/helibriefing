@@ -4,6 +4,7 @@ import { Document, Page, View, Text, StyleSheet } from "@react-pdf/renderer"
 // Components
 import BalanceSheetContent from "../../WeightBalancePage.jsx/BalanceSheet/BalanceSheetContent/BalanceSheetContent"
 import BalanceSheetRowPDF from "../../WeightBalancePage.jsx/BalanceSheet/BalanceSheetRow/BalanceSheetRowPDF"
+import EnvelopeDiagramPDF from "../../WeightBalancePage.jsx/EnvelopeDiagram/EnvelopeDiagramPdf"
 
 // Utils
 import { getBalanceSheetData } from "../../../utils/balanceSheetCalculations"
@@ -16,11 +17,14 @@ const styles = StyleSheet.create({
   },
   h1: {
     fontSize: 16,
-    marginBottom: 12,
+    marginBottom: 24,
+    textAlign: "center",
   },
   h2: {
     fontSize: 12,
-    marginBottom: 6,
+    fontWeight: "bold",
+    marginBottom: 12,
+    textAlign: "center",
   },
   columns: {
     flexDirection: "row",
@@ -28,11 +32,11 @@ const styles = StyleSheet.create({
   },
   columnLeft: {
     flex: 1,
-    marginRight: 10,
+    marginRight: 15,
   },
   columnRight: {
     flex: 1,
-    marginLeft: 10,
+    marginLeft: 15,
   },
   footer: {
     position: "absolute",
@@ -45,14 +49,13 @@ const styles = StyleSheet.create({
   },
 })
 
-const PrintDocument = ({ selectedAircraft, weightBalance }) => {
+const PrintDocument = ({ selectedAircraft, weightBalance, diagramProps }) => {
   // Balance sheet data
   const balanceSheetData = getBalanceSheetData(weightBalance)
 
- return (
+  return (
     <Document title="Masse et centrage">
       <Page size="A4" orientation="landscape" style={styles.page}>
-
         {/* Full-width title */}
         <Text style={styles.h1}>
           {selectedAircraft.registration} - Weight & Balance
@@ -60,25 +63,30 @@ const PrintDocument = ({ selectedAircraft, weightBalance }) => {
 
         {/* Two columns */}
         <View style={styles.columns}>
-
           {/* Left column */}
           <View style={styles.columnLeft}>
-            <Text style={styles.h2}>Balance sheet</Text>
+            <Text style={styles.h2}>COG envelope</Text>
+            <EnvelopeDiagramPDF
+              {...diagramProps}
+              direction="longitudinal"
+              points={diagramProps.cogLongitudinalPoints}
+            />
+            <EnvelopeDiagramPDF
+              {...diagramProps}
+              direction="lateral"
+              points={diagramProps.cogLateralPoints}
+            />
+          </View>
 
+          {/* Right column */}
+          <View style={styles.columnRight}>
+            <Text style={styles.h2}>Balance sheet</Text>
             <BalanceSheetContent
               data={balanceSheetData}
               Row={BalanceSheetRowPDF}
               Container={View}
             />
           </View>
-
-          {/* Right column */}
-          <View style={styles.columnRight}>
-            <Text style={styles.h2}>CG envelope</Text>
-
-            {/* CG chart */}
-          </View>
-
         </View>
 
         {/* Footer */}
@@ -89,7 +97,6 @@ const PrintDocument = ({ selectedAircraft, weightBalance }) => {
             `${pageNumber} / ${totalPages}`
           }
         />
-
       </Page>
     </Document>
   )

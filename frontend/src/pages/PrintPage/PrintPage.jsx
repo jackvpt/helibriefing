@@ -9,12 +9,15 @@ import { useSelector } from "react-redux"
 import { usePDF } from "@react-pdf/renderer"
 import { Document as PdfDocument, Page as PdfPage, pdfjs } from "react-pdf"
 
+// Hooks
+import useEnvelopeData from "../../hooks/useEnvelopeData"
+
 // Components
 import PrintDocument from "./PrintDocument/PrintDocument"
 
 pdfjs.GlobalWorkerOptions.workerSrc = new URL(
   "pdfjs-dist/build/pdf.worker.min.mjs",
-  import.meta.url
+  import.meta.url,
 ).toString()
 
 const PREVIEW_WIDTH = 700
@@ -22,21 +25,29 @@ const PREVIEW_WIDTH = 700
 const PrintPage = () => {
   const [numPages, setNumPages] = useState(0)
 
-  const selectedAircraft = useSelector((state) => state.settings.selectedAircraft)
+  const selectedAircraft = useSelector(
+    (state) => state.settings.selectedAircraft,
+  )
   const weightBalance = useSelector((state) => state.weightBalance)
+  const diagramProps = useEnvelopeData()
 
-  const docPdf = useMemo(() => (
-    <PrintDocument
-      selectedAircraft={selectedAircraft}
-      weightBalance={weightBalance}
-    />
-  ), [selectedAircraft, weightBalance])
+  const docPdf = useMemo(() => {
+    if (!selectedAircraft || !diagramProps) return null
+
+    return (
+      <PrintDocument
+        selectedAircraft={selectedAircraft}
+        weightBalance={weightBalance}
+        diagramProps={diagramProps}
+      />
+    )
+  }, [selectedAircraft, weightBalance, diagramProps])
 
   const [instance, updateInstance] = usePDF()
 
   // Regenerate the PDF when the document data changes
   useEffect(() => {
-    updateInstance(docPdf)
+    if (docPdf) updateInstance(docPdf)
   }, [docPdf, updateInstance])
 
   const handleOpen = () => {
@@ -46,7 +57,8 @@ const PrintPage = () => {
     }
   }
 
-  const isReady = Boolean(instance.url) && !instance.loading && !instance.error
+  const isReady =
+    Boolean(docPdf && instance.url) && !instance.loading && !instance.error
 
   return (
     <div className="container__printPage">
@@ -54,7 +66,7 @@ const PrintPage = () => {
         <a
           className={isReady ? "" : "disabled"}
           href={isReady ? instance.url : undefined}
-          download="envelopes.pdf"
+          download="weight-balance.pdf"
         >
           Download PDF
         </a>
