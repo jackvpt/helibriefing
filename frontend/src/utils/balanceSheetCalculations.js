@@ -6,7 +6,7 @@ import { getFuelMoments } from "./calculations"
 import { sequenceStepsToMoves } from "../data/hoistSequenceSteps"
 
 export const getBalanceSheetData = (weightBalance) => {
-  const { selectedTrip, trips, aircraft, emptyEquipped } = weightBalance
+  const { selectedTrip, trips, aircraft, configuration,emptyEquipped } = weightBalance
   const trip = trips[selectedTrip]
 
   const { configurationElements: payload, zeroFuel, fuel, start, end } = trip
@@ -56,7 +56,9 @@ export const getBalanceSheetData = (weightBalance) => {
     emptyEquipped,
     elements,
     payload,
+    configuration,
     zeroFuel,
+    fuel,
     start: calculateTripPoint(start.weight, fuel.startGroups),
     end: calculateTripPoint(end.weight, fuel.endGroups),
   }

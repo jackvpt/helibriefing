@@ -65,7 +65,7 @@ const PrintPage = () => {
   }
 
   // Open the print dialog
-const handlePrint = () => window.print()
+  const handlePrint = () => window.print()
 
   return (
     <div className="container__printPage">
@@ -91,14 +91,14 @@ const handlePrint = () => window.print()
             error="Unable to display the preview."
           >
             {Array.from({ length: numPages }, (_, i) => (
-<PdfPage
-  key={i}
-  pageNumber={i + 1}
-  width={PREVIEW_WIDTH}
-  devicePixelRatio={3}
-  renderTextLayer={false}
-  renderAnnotationLayer={false}
-/>
+              <PdfPage
+                key={i}
+                pageNumber={i + 1}
+                width={PREVIEW_WIDTH}
+                devicePixelRatio={3}
+                renderTextLayer={false}
+                renderAnnotationLayer={false}
+              />
             ))}
           </PdfDocument>
         </div>

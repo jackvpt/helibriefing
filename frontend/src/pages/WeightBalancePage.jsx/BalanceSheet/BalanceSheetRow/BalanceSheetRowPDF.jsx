@@ -8,7 +8,7 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: "row",
     borderBottom: "0.5pt solid #999",
-    minHeight: 18,
+    minHeight: 15,
     alignItems: "center",
     fontSize: 8,
   },

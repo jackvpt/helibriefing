@@ -3,13 +3,16 @@ const BalanceSheetContent = ({ data, Row, Container }) => {
     selectedTrip,
     nbTrips,
     aircraft,
+    configuration,
     emptyEquipped,
     elements,
     payload,
     zeroFuel,
+    fuel,
     start,
     end,
   } = data
+
 
   return (
     <Container>
@@ -35,6 +38,16 @@ const BalanceSheetContent = ({ data, Row, Container }) => {
         weight={aircraft.weight}
         momentLongitudinal={aircraft.moments.longitudinal}
         momentLateral={aircraft.moments.lateral}
+      />
+
+      {/* Configuration */}
+      <Row
+        category="row"
+        item="Configuration"
+        weight={configuration.weight.value}
+        momentLongitudinal={configuration.moments.longitudinal}
+        momentLateral={configuration.moments.lateral}
+
       />
 
       {/* Empty equipped row */}
@@ -91,6 +104,17 @@ const BalanceSheetContent = ({ data, Row, Container }) => {
       {/* Bottom line */}
       {zeroFuel.weight > 0 && <Row />}
 
+      {/* Fuel start row */}
+      <Row
+        category="row"
+        item={selectedTrip === 0 ? "Take-off fuel" : "Trip start fuel"}
+        weight={fuel.startTotal}
+        type="total"
+      />
+
+      {/* Bottom line */}
+      {fuel.startTotal > 0 && <Row />}
+
       {/* Trip start row */}
       <Row
         category="total"
@@ -105,6 +129,17 @@ const BalanceSheetContent = ({ data, Row, Container }) => {
 
       {/* Bottom line */}
       {start.weight > 0 && <Row />}
+
+      {/* Fuel end row */}
+      <Row
+        category="row"
+        item={selectedTrip === nbTrips - 1 ? "Landing fuel" : "Trip end fuel"}
+        weight={fuel.endTotal}
+        type="total"
+      />
+
+            {/* Bottom line */}
+      {fuel.endTotal > 0 && <Row />}
 
       {/* Trip end row */}
       <Row

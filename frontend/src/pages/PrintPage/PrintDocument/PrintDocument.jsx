@@ -12,7 +12,7 @@ import { getBalanceSheetData } from "../../../utils/balanceSheetCalculations"
 const styles = StyleSheet.create({
   page: {
     padding: 30,
-    paddingBottom: 40,
+    paddingBottom: 60,
     fontSize: 10,
   },
   h1: {
@@ -38,12 +38,33 @@ const styles = StyleSheet.create({
     flex: 1,
     marginLeft: 15,
   },
+  signatureBox: {
+    position: "absolute",
+    bottom: 15,
+    right: 30,
+    width: 180,
+    height: 55,
+    borderWidth: 1,
+    borderColor: "#ccc",
+    padding: 4,
+    justifyContent: "space-between",
+  },
+  signatureDate: {
+    fontSize: 8,
+    color: "#666",
+    textAlign: "right",
+  },
+  signatureLabel: {
+    fontSize: 8,
+    fontStyle: "italic",
+    color: "#666",
+  },
   footer: {
     position: "absolute",
     bottom: 15,
     left: 30,
     right: 30,
-    fontSize: 8,
+    fontSize: 6,
     textAlign: "center",
     color: "#666",
   },
@@ -60,7 +81,9 @@ const PrintDocument = ({ selectedAircraft, weightBalance, diagramProps }) => {
   const renderBalanceSheet = (index, data) =>
     data && (
       <>
-        <Text style={styles.h2}>{`Balance sheet ${nbTrips>1 ? `- Trip ${index + 1}` : ""}`}</Text>
+        <Text
+          style={styles.h2}
+        >{`Balance sheet ${nbTrips > 1 ? `- Trip ${index + 1}` : ""}`}</Text>
         <BalanceSheetContent
           data={data}
           Row={BalanceSheetRowPDF}
@@ -97,6 +120,11 @@ const PrintDocument = ({ selectedAircraft, weightBalance, diagramProps }) => {
     })
   }
 
+    const printedAt = new Date().toLocaleString("fr-FR", {
+    dateStyle: "short",
+    timeStyle: "short",
+  })
+
   return (
     <Document title="Weight & Balance">
       {pages.map(({ left, right }, pageIndex) => (
@@ -117,12 +145,18 @@ const PrintDocument = ({ selectedAircraft, weightBalance, diagramProps }) => {
             <View style={styles.columnRight}>{right}</View>
           </View>
 
+          {/* Signature box */}
+          <View style={styles.signatureBox} fixed>
+            <Text style={styles.signatureLabel}>Signature</Text>
+            <Text style={styles.signatureDate}>{printedAt}</Text>
+          </View>
+
           {/* Footer */}
           <Text
             style={styles.footer}
             fixed
             render={({ pageNumber, totalPages }) =>
-              `${pageNumber} / ${totalPages}`
+              `Page ${pageNumber} / ${totalPages}`
             }
           />
         </Page>

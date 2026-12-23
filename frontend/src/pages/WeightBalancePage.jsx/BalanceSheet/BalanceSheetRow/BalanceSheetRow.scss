@@ -15,6 +15,7 @@
 
   &--item {
     width: 7rem;
+    color: $text-color-2;
   }
   &--weight {
     width: 4rem;
@@ -42,15 +43,28 @@
   text-align: center;
   text-transform: uppercase;
   font-weight: bold;
+  background-color: $text-color-2;
+
+  * {
+    color: $text-color-1;
+    font-weight: bold;
+  }
 }
 
 .row--total {
   text-transform: uppercase;
   font-weight: bold;
+  background-color: $text-color-2;
+  
+
+  * {
+    color: $text-color-1;
+    font-weight: bold;
+  }
 }
 
-.row--bottomLine{
-  padding:0;
-  height:0;
-  border-bottom: 2px solid $text-color-2;
+.row--bottomLine {
+  padding: 0;
+  height: 0;
+  border-bottom: 2px solid $text-color-1;
 }
