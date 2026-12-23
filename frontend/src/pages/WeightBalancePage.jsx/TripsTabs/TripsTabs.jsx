@@ -32,6 +32,7 @@ import AircraftFuel from "../AircraftFuel/AircraftFuel"
 import WeightsReport from "../../../components/WeightsReport/WeightsReport"
 import BalanceSheet from "../BalanceSheet/BalanceSheet"
 import HoistSequence from "../HoistSequence/HoistSequence"
+import CustomSwitch from "../../../components/SubComponents/CustomSwitch/CustomSwitch"
 
 const TripsTabs = () => {
   // Store
@@ -122,12 +123,13 @@ const TripsTabs = () => {
                 ) && (
                   <div
                     className={`container__tripsTabs--header--tabs--tab--hoistSequence ${styleIsSequenceActive(index)}`}
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      handleToggleHoistSequence(index)
-                    }}
                   >
                     <Hoist className="hoistIcon" />
+                    <CustomSwitch
+                      value={hoistSequences[index]?.active ? "right" : "left"}
+                      isActive={hoistSequences[index]?.active}
+                      onChange={() => handleToggleHoistSequence(index)}
+                    />
                   </div>
                 )}
               </div>

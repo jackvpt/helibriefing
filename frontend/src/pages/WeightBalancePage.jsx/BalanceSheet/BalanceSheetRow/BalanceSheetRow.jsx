@@ -2,7 +2,7 @@
 import "./BalanceSheetRow.scss"
 
 const BalanceSheetRow = ({
-  category = "bottomLine",
+  category = "",
   item = "",
   weight = 0,
   armLongitudinal = "",
@@ -11,6 +11,13 @@ const BalanceSheetRow = ({
   momentLateral = "",
 }) => {
   if (category !== "bottomLine" && (!weight || weight === 0)) return null
+
+const formatNumber = (value, decimals = 0) =>
+  value
+    .toLocaleString("fr-FR", {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+    })
 
   return (
     <div className={`container__balanceSheetRow row--${category}`}>
@@ -22,13 +29,13 @@ const BalanceSheetRow = ({
             {armLongitudinal}
           </div>
           <div className={`container__balanceSheetRow--momentLongitudinal `}>
-            {momentLongitudinal}
+            {formatNumber(momentLongitudinal)}
           </div>
           <div className={`container__balanceSheetRow--armLateral `}>
             {armLateral}
           </div>
           <div className={`container__balanceSheetRow--momentLateral `}>
-            {momentLateral}
+            {formatNumber(momentLateral)}
           </div>
         </>
       )}

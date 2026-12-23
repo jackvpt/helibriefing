@@ -7,6 +7,8 @@
   align-items: center;
   gap: 1rem;
   padding: 0.25rem 0;
+    border-bottom: 1px solid $text-color-1;
+
 
   * {
     font-size: 0.8rem;
@@ -16,11 +18,14 @@
   &--item {
     width: 7rem;
     color: $text-color-2;
+    padding: 0 0.25rem;
   }
+
   &--weight {
     width: 4rem;
     text-align: center;
   }
+
   &--armLongitudinal {
     width: 4rem;
     text-align: center;
@@ -43,7 +48,7 @@
   text-align: center;
   text-transform: uppercase;
   font-weight: bold;
-  background-color: $text-color-2;
+  background-color: #ddd;
 
   * {
     color: $text-color-1;
@@ -54,17 +59,11 @@
 .row--total {
   text-transform: uppercase;
   font-weight: bold;
-  background-color: $text-color-2;
-  
+  background-color: $primary-color-5;
 
   * {
-    color: $text-color-1;
     font-weight: bold;
   }
 }
 
-.row--bottomLine {
-  padding: 0;
-  height: 0;
-  border-bottom: 2px solid $text-color-1;
-}
+

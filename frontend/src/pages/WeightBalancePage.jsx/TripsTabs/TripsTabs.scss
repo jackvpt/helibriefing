@@ -60,28 +60,24 @@
         &--hoistSequence {
           position: absolute;
           display: flex;
+          flex-direction: row;
           justify-content: center;
           align-items: center;
-          right: -24px;
-          cursor: pointer;
+          width:80px;
+          right: -40px;
           z-index: 1;
           padding: 0 12px;
-          background-color: $secondary-color-5;
+          background-color: $primary-color-4;
           border: 1px solid $text-color-2;
           border-radius: 8px;
           transition: background-color 0.2s ease;
+          cursor: default;
 
-          &:hover {
-            background-color: $primary-color-3;
-
-            .hoistIcon {
-              color: $primary-color-3;
-            }
-          }
           .hoistIcon {
             width: 24px;
             height: 24px;
-            color: $secondary-color-5;
+            padding: 2px 0;
+            color: $primary-color-4;
             transition: color 0.2s ease;
           }
 
@@ -90,14 +86,6 @@
 
             .hoistIcon {
               color: $secondary-color-7;
-            }
-
-            &:hover {
-              background-color: $primary-color-3;
-
-              .hoistIcon {
-                color: $primary-color-3;
-              }
             }
           }
 

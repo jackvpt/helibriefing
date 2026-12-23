@@ -6,13 +6,15 @@ const CustomSwitch = ({ value, onChange, leftLabel = "", rightLabel = "" }) => {
 
   return (
     <div className="container__customSwitch">
-      <button
-        type="button"
-        className={`container__customSwitch--label ${value === "left" ? "active" : ""}`}
-        onClick={() => onChange("left")}
-      >
-        {leftLabel}
-      </button>
+      {leftLabel && (
+        <button
+          type="button"
+          className={`container__customSwitch--label ${value === "left" ? "active" : ""}`}
+          onClick={() => onChange("left")}
+        >
+          {leftLabel}
+        </button>
+      )}
 
       <button
         type="button"
@@ -26,13 +28,15 @@ const CustomSwitch = ({ value, onChange, leftLabel = "", rightLabel = "" }) => {
         <span className="container__customSwitch--thumb" />
       </button>
 
-      <button
-        type="button"
-        className={`container__customSwitch--label ${value === "right" ? "active" : ""}`}
-        onClick={() => onChange("right")}
-      >
-        {rightLabel}
-      </button>
+      {rightLabel && (
+        <button
+          type="button"
+          className={`container__customSwitch--label ${value === "right" ? "active" : ""}`}
+          onClick={() => onChange("right")}
+        >
+          {rightLabel}
+        </button>
+      )}
     </div>
   )
 }
