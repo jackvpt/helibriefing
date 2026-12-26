@@ -29,6 +29,9 @@ export default class ConfigurationModel {
       data.elements?.map((element) => new ConfigurationElementModel(element)) ||
       []
 
+    /** @type {boolean}  */
+    this.hasHoist = data.hasHoist || false
+
     /** @type {Array} */
     this.hoistSequence = data.hoistSequence || []
 

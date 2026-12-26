@@ -32,27 +32,8 @@
     }
 
     &--element {
-      $el: &;
       position: absolute;
       cursor: pointer;
-
-      &:hover {
-        #{$el}--text {
-          background-color: $secondary-color-8;
-        }
-
-        #{$el}--weight {
-          background-color: $secondary-color-8;
-        }
-
-        #{$el}--component {
-          color: $secondary-color-8;
-        }
-
-        #{$el}--component.component--occupied {
-          color: $secondary-color-8;
-        }
-      }
 
       &--text {
         position: absolute;
@@ -100,8 +81,7 @@
         font-size: 0.75rem;
         background-color: yellow;
         z-index: 1;
-                transition: all 0.2s ease;
-
+        transition: all 0.2s ease;
       }
 
       &--component {

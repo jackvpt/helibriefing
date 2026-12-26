@@ -1,12 +1,17 @@
-@use "../../../styles/utils/variables" as *;
-@use "../../../styles/utils/mixins" as *;
+@use "../../../styles/utils" as *;
 
 .container__customtextfield {
   display: flex;
   flex-direction: row;
   justify-content: flex-start;
   align-items: center;
-  gap: 0.5rem;
+  gap: 1rem;
+
+  label {
+    pointer-events: none;
+    white-space: nowrap;
+    color: $text-color-2;
+  }
 
   &--textfield {
     position: relative;
@@ -22,19 +27,14 @@
       outline: none;
       transition: 0.2s;
       background-color: $primary-color-1;
-      color: $text-color-1;
+      color: $text-color-2;
       padding-right: 2rem;
       width: var(--textfield-width, 250px);
     }
 
-    label {
-      pointer-events: none;
-      white-space: nowrap;
-    }
-
     .helper {
       margin-top: 4px;
-      color: #666;
+      color: $text-color-2;
     }
 
     &--field {
@@ -92,6 +92,19 @@
       margin: 0;
       font-size: 0.75rem;
       color: $secondary-color-3;
+      cursor: pointer;
+    }
+
+    /* Password button */
+    &--password-btn {
+      position: absolute;
+      right: 0.5rem;
+      background: none;
+      border: none;
+      padding: 0;
+      margin: 0;
+      font-size: 0.75rem;
+      color: $text-color-2;
       cursor: pointer;
     }
 

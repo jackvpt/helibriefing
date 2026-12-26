@@ -9,7 +9,7 @@ const { isErrorPassword } = require("../utils/authTools")
 
 /** SIGNUP new User + Credential */
 exports.signup = async (req, res) => {
-  const { firstName, lastName, email, password, role } = req.body
+  const { firstName, lastName, company, email, password, role } = req.body
 
   /** Check required fields */
   if (!firstName || !lastName || !email || !password) {
@@ -35,6 +35,7 @@ exports.signup = async (req, res) => {
     const newUser = new User({
       firstName,
       lastName,
+      company,
       email,
       role,
     })

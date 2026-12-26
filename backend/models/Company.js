@@ -4,9 +4,9 @@ const mongoose = require("mongoose")
 const companySchema = mongoose.Schema(
   {
     name: { type: String, required: true, unique: true },
+    logoUrl: { type: String, default: null },
     ownedAircraft: [
       {
-        aircraftType: { type: String, required: true },
         registration: { type: String, required: true },
       },
     ],

@@ -49,6 +49,10 @@ const configurationSchema = mongoose.Schema(
         },
       },
     ],
+    hasHoist: {
+      type: Boolean,
+      default: false,
+    },
     hoistSequence:{
       type: Array,
       default: []

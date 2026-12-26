@@ -48,7 +48,7 @@ const AircraftCard = ({ aircraft }) => {
       <img
         className="container__aircraftCard-avatar"
         src={avatarSrc}
-        alt={`Photo de ${aircraft.registration}`}
+        alt={`Picture of ${aircraft.registration}`}
         onError={(e) => {
           e.currentTarget.onerror = null
           e.currentTarget.src = "/default-avatar.png"

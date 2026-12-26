@@ -2,37 +2,33 @@
 import "./AircraftPage.scss"
 
 // React
-import { useMemo } from "react"
 import { useSelector } from "react-redux"
 
 // Hooks
-import { useGetAllCompanies } from "../../hooks/useCompanies"
+import { useGetCompanyByName } from "../../hooks/useCompanies"
 import { useGetAllAircrafts } from "../../hooks/useAircrafts"
 
 // Components
 import AircraftCard from "../../components/AircraftCard/AircraftCard"
 
 const AircraftPage = () => {
+  // Store
   const userCompany = useSelector((state) => state.user.company)
 
-  const { data: companies, isLoading: companiesLoading } = useGetAllCompanies()
-  const { data: allAircrafts, isLoading: aircraftsLoading } =
-    useGetAllAircrafts()
+  // Hooks
+  const { data: company } = useGetCompanyByName(userCompany)
+  const { data: allAircrafts } = useGetAllAircrafts()
 
-  const companyAircrafts = useMemo(() => {
-    const company = companies?.find((c) => c.name === userCompany)
-    const registrations = new Set(
-      (company?.ownedAircraft ?? [])
-        .map((a) => a.registration?.toUpperCase())
-        .filter(Boolean),
-    )
+  const ownedAircrafts = company?.ownedAircraft ?? []
 
-    return (allAircrafts ?? []).filter((aircraft) =>
-      registrations.has(aircraft.registration?.toUpperCase()),
-    )
-  }, [allAircrafts, companies, userCompany])
-
-  if (companiesLoading || aircraftsLoading) return <p>Loading...</p>
+  const companyAircrafts =
+    allAircrafts?.filter((aircraft) =>
+      ownedAircrafts.some(
+        (owned) =>
+          owned.registration?.toUpperCase() ===
+          aircraft.registration?.toUpperCase(),
+      ),
+    ) ?? []
 
   return (
     <section className="container__aircraftPage">

@@ -24,25 +24,40 @@ const DEFAULT_QUERY_OPTIONS = {
 /**
  * Shared query function for every "company" query.
  * The API layer returns raw data; model conversion lives here so that
- * all consumers receive domain objects (AircraftTypeModel instances).
+ * all consumers receive domain objects (CompanyModel instances).
  */
 const fetchCompanies = async () => {
   const companies = await getAllCompanies()
 
-  return companies.map(
-    (company) => new CompanyModel(company),
-  )
+  return companies.map((company) => new CompanyModel(company))
 }
+
+/**
+ * Base query shared by all company hooks: same key, same cache.
+ * `select` lets each hook derive its own view of the list.
+ */
+const useCompaniesQuery = ({ enabled = true, select } = {}) =>
+  useQuery({
+    queryKey: ["companies"],
+    queryFn: fetchCompanies,
+    enabled,
+    select,
+
+    ...DEFAULT_QUERY_OPTIONS,
+  })
 
 // ----------------------------
 // Get all companies
 // ----------------------------
-export const useGetAllCompanies = ({ enabled = true } = {}) => {
-  return useQuery({
-    queryKey: ["companies"],
-    queryFn: fetchCompanies,
-    enabled,
+export const useGetAllCompanies = ({ enabled = true } = {}) =>
+  useCompaniesQuery({ enabled })
 
-    ...DEFAULT_QUERY_OPTIONS,
+// ----------------------------
+// Get a single company by name
+// ----------------------------
+export const useGetCompanyByName = (name, { enabled = true } = {}) =>
+  useCompaniesQuery({
+    enabled: enabled && Boolean(name),
+    select: (companies) =>
+      companies.find((company) => company.name === name) ?? null,
   })
-}

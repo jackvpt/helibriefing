@@ -6,7 +6,12 @@ import { useLayoutEffect, useRef, useState } from "react"
 
 // 🖋️ Icons
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
-import { faCircleXmark, faCopy } from "@fortawesome/free-solid-svg-icons"
+import {
+  faCircleXmark,
+  faCopy,
+  faEye,
+  faEyeSlash,
+} from "@fortawesome/free-solid-svg-icons"
 
 /**
  * Text input with an optional floating label, clear button, copy button
@@ -57,6 +62,11 @@ const CustomTextField = ({
   suggestions = null,
 }) => {
   const [focused, setFocused] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
+
+  const handleToggleVisibility = () => {
+    setShowPassword((prev) => !prev)
+  }
 
   // Internal ref: used for the caret/selection and to refocus after clearing.
   const internalRef = useRef(null)
@@ -93,6 +103,8 @@ const CustomTextField = ({
     }
     pendingSelection.current = null
   })
+
+  const inputType = type === "password" && showPassword ? "text" : type
 
   const handleInputChange = (e) => {
     inputProps.onChange?.(e)
@@ -209,7 +221,7 @@ const CustomTextField = ({
               {...inputProps}
               ref={setRefs}
               id={id}
-              type={type}
+              type={inputType}
               value={value ?? ""}
               disabled={disabled}
               aria-invalid={error || undefined}
@@ -247,6 +259,25 @@ const CustomTextField = ({
               onClick={handleClear}
             >
               <FontAwesomeIcon icon={faCircleXmark} />
+            </button>
+          )}
+
+          {/* Show/Hide password button */}
+          {type === "password" && (
+            <button
+              type="button"
+              className="container__customtextfield--textfield--password-btn"
+              aria-label={
+                showPassword
+                  ? "Masquer le mot de passe"
+                  : "Afficher le mot de passe"
+              }
+              // Prevent the input from blurring before the click is handled,
+              // otherwise onBlur would run with the old value.
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={handleToggleVisibility}
+            >
+              <FontAwesomeIcon icon={showPassword ? faEyeSlash : faEye} />
             </button>
           )}
 

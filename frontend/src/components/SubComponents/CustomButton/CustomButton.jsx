@@ -1,7 +1,12 @@
 // 🎨 Styles
 import "./CustomButton.scss"
 
-const CustomButton = ({ label = "", loading = false, disabled = false ,onClick}) => {
+const CustomButton = ({
+  label = "",
+  loading = false,
+  disabled = false,
+  onClick,
+}) => {
   return (
     <button
       type="button"

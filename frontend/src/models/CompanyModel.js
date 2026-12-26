@@ -17,7 +17,16 @@ export default class CompanyModel {
 
     /** @type {{id: string | undefined, registration: string, type: string}[]} */
     this.ownedAircraft = (data.ownedAircraft ?? []).map(
-      ({ _id, registration, type }) => ({ id: _id, registration, type }),
+      ({ _id, registration }) => ({ id: _id, registration }),
     )
+
+    /** @type {string | null} */
+    this.logoUrl = data.logoUrl || null
+  }
+
+  get logoSrc() {
+    return this.logoUrl
+      ? `${import.meta.env.VITE_API_URL}${this.logoUrl}`
+      : null
   }
 }

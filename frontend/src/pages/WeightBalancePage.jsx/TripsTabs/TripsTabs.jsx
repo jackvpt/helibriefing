@@ -93,6 +93,11 @@ const TripsTabs = () => {
     return fuelBeforeSequence < fuelAfterSequence
   }
 
+  const hasHoistSequence = (index) => {
+    if (selectedConfiguration?.hasHoist === false) return false
+    return hoistSequences.find((sequence) => sequence.tripBefore === index)
+  }
+
   useEffect(() => {
     if (!hasTripHoistSequence) setInfoDisplayMode("balanceSheet")
   }, [hasTripHoistSequence])
@@ -118,9 +123,7 @@ const TripsTabs = () => {
                     }}
                   />
                 )}
-                {hoistSequences.find(
-                  (sequence) => sequence.tripBefore === index,
-                ) && (
+                {hasHoistSequence(index) && (
                   <div
                     className={`container__tripsTabs--header--tabs--tab--hoistSequence ${styleIsSequenceActive(index)}`}
                   >
