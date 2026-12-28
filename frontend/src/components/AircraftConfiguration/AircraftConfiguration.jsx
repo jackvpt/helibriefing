@@ -9,6 +9,11 @@ import { useDispatch, useSelector } from "react-redux"
 import { setCustomWeight } from "../../store/features/settingsSlice"
 import { updateConfigurationElementWeight } from "../../store/features/weightBalanceSlice"
 
+// FontAwesome
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
+
+import { faTrash } from "@fortawesome/free-solid-svg-icons"
+
 // Images
 import SeatPax from "../../assets/images/seat_pax.svg?react"
 import SeatPilot from "../../assets/images/seat_pilot.svg?react"
@@ -95,33 +100,18 @@ const AircraftConfiguration = ({ configuration }) => {
     )
   }
 
-  const handleDispatchClick = () => {
-    const newElements = [
-      // { displayCode: "LP", weight: 85 },
-      { displayCode: "RP", weight: 85 },
-      { displayCode: "2", weight: 85 },
-      { displayCode: "3", weight: 85 },
-      { displayCode: "4.5", weight: 85 },
-      { displayCode: "5", weight: 85 },
-      // { displayCode: "C4", weight: 50 },
-      // { displayCode: "C4.5", weight: 35 },
-      { displayCode: "Aft", weight: 105 },
-    ]
-
-    newElements.forEach((element) => {
-      dispatch(
-        updateConfigurationElementWeight({
-          tripIndex: selectedTrip,
-          displayCode: element.displayCode,
-          weight: element.weight,
-        }),
-      )
-    })
-  }
-
   return (
     <>
       <div className="container__aircraftConfiguration">
+        <div className="container__aircraftConfiguration--tools">
+          <button
+            type="button"
+            className="container__aircraftConfiguration--tools--button buttonClear"
+            onClick={() => handleClearClick()}
+          >
+            <FontAwesomeIcon icon={faTrash} /> Reset
+          </button>
+        </div>
         <div
           className="container__aircraftConfiguration--image"
           style={{ aspectRatio: `${1 / imageRatio}` }}
@@ -173,12 +163,10 @@ const AircraftConfiguration = ({ configuration }) => {
               OBJECT_COMPONENTS[element.elementType].icon ?? SeatPax
             const size = OBJECT_COMPONENTS[element.elementType].size ?? 500
             const isOccupied = (weightByCode[element.displayCode] ?? 0) > 0
-            
+
             return (
               <div key={element.name}>
-                <div
-                  className="container__aircraftConfiguration--image--offsetLine"
-                >
+                <div className="container__aircraftConfiguration--image--offsetLine">
                   <svg
                     width="100%"
                     height="100%"
@@ -195,6 +183,7 @@ const AircraftConfiguration = ({ configuration }) => {
                     <circle cx={`${left}%`} cy={`${top}%`} r="4" fill="black" />
                   </svg>
                 </div>
+
                 <div
                   className="container__aircraftConfiguration--image--element"
                   onClick={handleObjectClick(element)}
@@ -256,22 +245,6 @@ const AircraftConfiguration = ({ configuration }) => {
               </button>
             ))}
           </div>
-        </div>
-        <div className="container__aircraftConfiguration--image--tools">
-          <button
-            type="button"
-            className="container__aircraftConfiguration--image--tools--button buttonClear"
-            onClick={() => handleClearClick()}
-          >
-            Clear
-          </button>
-          <button
-            type="button"
-            className="container__aircraftConfiguration--image--tools--button buttonDispatch"
-            onClick={() => handleDispatchClick()}
-          >
-            Dispatch
-          </button>
         </div>
       </div>
     </>

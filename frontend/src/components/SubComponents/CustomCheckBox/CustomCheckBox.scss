@@ -1,0 +1,58 @@
+@use "../../../styles/utils" as *;
+
+.container__customCheckbox {
+  display: flex;
+  flex-direction:row;
+  justify-content:space-between;
+  align-items: center;
+  gap: 1rem;
+  color:$text-color-2;
+  cursor: pointer;
+  user-select: none;
+
+  input[type="checkbox"] {
+    appearance: none;
+    display: grid;
+    place-content: center;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    border: 2px solid #c4c4c4;
+    border-radius: 5px;
+    background: #fff;
+    cursor: pointer;
+    transition:
+      background-color 0.15s,
+      border-color 0.15s,
+      box-shadow 0.15s;
+  }
+
+  /* Check */
+  input[type="checkbox"]::after {
+    content: "";
+    width: 4px;
+    height: 9px;
+    margin-top: -2px;
+    border: solid #fff;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg) scale(0);
+    transition: transform 0.15s;
+  }
+
+  input[type="checkbox"]:hover {
+    border-color: #1976d2;
+  }
+
+  input[type="checkbox"]:checked {
+    border-color: #1976d2;
+    background: #1976d2;
+  }
+
+  input[type="checkbox"]:checked::after {
+    transform: rotate(45deg) scale(1);
+  }
+
+  input[type="checkbox"]:focus-visible {
+    box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.35);
+  }
+}

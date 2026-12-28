@@ -12,6 +12,7 @@ import { messageConverter } from "../../utils/messageConverter"
 
 import CustomTextField from "../../components/SubComponents/CustomTextField/CustomTextField"
 import CustomButton from "../../components/SubComponents/CustomButton/CustomButton"
+import CustomCheckBox from "../../components/SubComponents/CustomCheckBox/CustomCheckBox"
 
 const Login = () => {
   const { mutate: loginMutation, error } = useLogin()
@@ -81,18 +82,19 @@ const Login = () => {
         <div className="container__login--error">
           {error && <p>{messageConverter(error.message)}</p>}
         </div>
-
-        <label>
-          <input
-            type="checkbox"
-            name="rememberMe"
+        <div className="container__login--form--checkbox">
+          <CustomCheckBox
+            id="rememberMe"
             checked={formData.rememberMe}
             onChange={handleFormChange}
+            label="Remember me"
           />
-          Se souvenir de moi
-        </label>
 
-        <CustomButton label="Connection" onClick={handleSubmit}></CustomButton>
+          <CustomButton
+            label="Connection"
+            onClick={handleSubmit}
+          ></CustomButton>
+        </div>
       </form>
     </section>
   )

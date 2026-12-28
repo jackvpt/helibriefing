@@ -21,6 +21,14 @@
       align-items: flex-end;
       gap: 2rem;
     }
+
+    &--checkbox {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1.5rem;
+    }
   }
 
   &--error {

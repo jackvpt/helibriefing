@@ -4,6 +4,7 @@ import "./AircraftConfigurationElements.scss"
 // React
 import { useDispatch, useSelector } from "react-redux"
 
+// Store
 import { updateConfigurationElementWeight } from "../../store/features/weightBalanceSlice"
 
 // Components

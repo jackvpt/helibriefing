@@ -80,8 +80,8 @@ const Router = () => {
         </main>
       </div>
 
-      {/* Footer displayed on all pages */}
-      <Footer />
+      {/* Footer displayed on all pages if authenticated */}
+      {isAuthenticated && <Footer />}
     </>
   )
 }

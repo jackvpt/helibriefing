@@ -1,7 +1,6 @@
 // Styles
 import "./PrintPage.scss"
 
-// React
 import { useEffect, useMemo, useState } from "react"
 import { useSelector } from "react-redux"
 
@@ -16,13 +15,15 @@ import useEnvelopeData from "../../hooks/useEnvelopeData"
 import PrintDocument from "./PrintDocument/PrintDocument"
 import CustomButton from "../../components/SubComponents/CustomButton/CustomButton"
 
+// Functions
+import { dateToCustomYYMMDDHHMM } from "../../utils/formatNumber"
+
 pdfjs.GlobalWorkerOptions.workerSrc = new URL(
   "pdfjs-dist/build/pdf.worker.min.mjs",
   import.meta.url,
 ).toString()
 
 const PREVIEW_WIDTH = 700
-const FILE_NAME = "weight-balance.pdf"
 
 const PrintPage = () => {
   const [numPages, setNumPages] = useState(0)
@@ -60,7 +61,8 @@ const PrintPage = () => {
 
     const link = document.createElement("a")
     link.href = instance.url
-    link.download = FILE_NAME
+    const timestamp = dateToCustomYYMMDDHHMM(new Date())
+    link.download = `Weight & balance ${selectedAircraft.registration} ${timestamp}.pdf`
     link.click()
   }
 

@@ -60,7 +60,7 @@ export const formatAmount = (value) => {
  * @param {Date} value - The date to format.
  * @returns {string|null} The formatted date string or null if invalid.
  */
-export const dateToCustomDDMMYYHHMM = (value) => {
+export const dateToCustomYYMMDDHHMM = (value) => {
   if (!value) return null
 
   const date = value instanceof Date ? value : new Date(value)
@@ -68,11 +68,11 @@ export const dateToCustomDDMMYYHHMM = (value) => {
 
   const day = String(date.getDate()).padStart(2, "0")
   const month = String(date.getMonth() + 1).padStart(2, "0") // Janvier = 0
-  const year = date.getFullYear()
+  const year = String(date.getFullYear()).slice(-2)
   const hours = String(date.getHours()).padStart(2, "0")
   const minutes = String(date.getMinutes()).padStart(2, "0")
 
-  return `${day}/${month}/${year} ${hours}:${minutes}`
+  return `${year}-${month}-${day} ${hours}${minutes}`
 }
 
 /**
@@ -129,7 +129,7 @@ export const dateToCustomDDMMMMYYYY = (value) => {
 
 /**
  * Converts a number to cents (multiplies by 100 and rounds).
- * @param {Number || String} value 
+ * @param {Number || String} value
  * @returns {{result: number, text: string}} An object with the result and text representations of the value in cents.
  */
 export const toCents = (value) => {

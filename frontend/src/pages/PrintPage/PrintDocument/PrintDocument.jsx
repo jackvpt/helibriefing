@@ -126,7 +126,7 @@ const PrintDocument = ({ selectedAircraft, weightBalance, diagramProps }) => {
   })
 
   return (
-    <Document title="Weight & Balance">
+    <Document title={`Weight & Balance ${selectedAircraft.registration} ${printedAt}`}>
       {pages.map(({ left, right }, pageIndex) => (
         <Page
           key={pageIndex}
@@ -136,7 +136,7 @@ const PrintDocument = ({ selectedAircraft, weightBalance, diagramProps }) => {
         >
           {/* Full-width title */}
           <Text style={styles.h1}>
-            {selectedAircraft.registration} - Weight & Balance
+            Weight & Balance {selectedAircraft.registration}
           </Text>
 
           {/* Two columns */}

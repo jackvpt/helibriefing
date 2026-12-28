@@ -23,7 +23,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { faSquarePlus, faTrashCan } from "@fortawesome/free-solid-svg-icons"
 
 // Icons
-import Hoist from "../../../assets/images/hoist.svg?react"
+import HoistIcon from "../../../assets/images/hoist_icon.svg?react"
 
 // Components
 import AircraftConfigurationElements from "../../../components/AircraftConfigurationElements/AircraftConfigurationElements"
@@ -127,7 +127,7 @@ const TripsTabs = () => {
                   <div
                     className={`container__tripsTabs--header--tabs--tab--hoistSequence ${styleIsSequenceActive(index)}`}
                   >
-                    <Hoist className="hoistIcon" />
+                    <HoistIcon className="hoistIcon" />
                     <CustomSwitch
                       value={hoistSequences[index]?.active ? "right" : "left"}
                       isActive={hoistSequences[index]?.active}
