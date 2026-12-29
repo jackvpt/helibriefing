@@ -17,6 +17,18 @@ const configurationSchema = mongoose.Schema(
       type: String,
       required: false,
     },
+    units: {
+      length: {
+        type: String,
+        enum: ["millimeters", "centimeters", "meters"],
+        default: "meters",
+      },
+      weight: {
+        type: String,
+        enum: ["lbs", "kg"],
+        default: "kg",
+      },
+    },
     elements: [
       {
         name: { type: String, required: true },
@@ -53,9 +65,9 @@ const configurationSchema = mongoose.Schema(
       type: Boolean,
       default: false,
     },
-    hoistSequence:{
+    hoistSequence: {
       type: Array,
-      default: []
+      default: [],
     },
     cogEnvelope: {
       type: String,

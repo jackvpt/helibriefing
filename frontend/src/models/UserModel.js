@@ -1,4 +1,4 @@
-import { dateToCustomDDMMYYHHMM } from "../utils/formatNumber"
+import { dateToCustomYYMMDDHHMM } from "../utils/formatNumber"
 
 /**
  * Represents a user
@@ -41,7 +41,7 @@ export default class UserModel {
     this.role = data.role
 
     /** @type {Date|null} */
-    this.lastConnection = dateToCustomDDMMYYHHMM(data.lastConnection)
+    this.lastConnection = dateToCustomYYMMDDHHMM(data.lastConnection)
 
     /** @type {Date} */
     this.createdAt = new Date(data.createdAt)

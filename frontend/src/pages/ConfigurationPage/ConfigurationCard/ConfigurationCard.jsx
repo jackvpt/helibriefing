@@ -8,6 +8,7 @@ import { useDispatch, useSelector } from "react-redux"
 import {
   setSelectedAircraftConfiguration,
   setCogEnvelope,
+  setSelectedAircraftUnits,
 } from "../../../store/features/settingsSlice"
 import {
   setConfigurationElements,
@@ -60,6 +61,7 @@ const ConfigurationCard = ({ configuration }) => {
         ),
       ),
     )
+    dispatch(setSelectedAircraftUnits(configuration.units))
     dispatch(setCogEnvelope(configuration.cogEnvelope))
   }
 

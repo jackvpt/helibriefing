@@ -1,8 +1,6 @@
 // Styles
 import "./WeightBalancePage.scss"
 
-// React
-import { useState } from "react"
 
 // Hooks
 import useEnvelopeData from "../../hooks/useEnvelopeData"
@@ -11,12 +9,8 @@ import useEnvelopeData from "../../hooks/useEnvelopeData"
 import EnvelopeDiagram from "./EnvelopeDiagram/EnvelopeDiagram"
 import TripsTabs from "./TripsTabs/TripsTabs"
 
-const formatHoistMove = (hoistMove) =>
-  `${hoistMove.from} -> ${hoistMove.to} | ${hoistMove.elementWeight ?? 0} kg`
 
 const WeightBalancePage = () => {
-  // Local state
-  const [hoveredHoistMove, setHoveredHoistMove] = useState(null)
 
   // Envelope data
   const envelopeData = useEnvelopeData()
@@ -38,7 +32,6 @@ const WeightBalancePage = () => {
           {...diagramProps}
           direction="longitudinal"
           points={cogLongitudinalPoints}
-          onHoverMove={setHoveredHoistMove}
         />
 
         {/** Lateral Envelope */}
@@ -46,17 +39,7 @@ const WeightBalancePage = () => {
           {...diagramProps}
           direction="lateral"
           points={cogLateralPoints}
-          onHoverMove={setHoveredHoistMove}
         />
-
-        <div className="container__weightBalancePage--hoveredHoistMove">
-          {hoveredHoistMove &&
-            `Hoist move: ${formatHoistMove(hoveredHoistMove)}`}
-        </div>
-      </div>
-
-      <div className="container__weightBalancePage--sequence">
-        {/* <BalanceSequence /> */}
       </div>
     </section>
   )

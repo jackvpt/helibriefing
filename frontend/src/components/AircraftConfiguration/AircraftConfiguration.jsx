@@ -24,15 +24,16 @@ import Hoist from "../../assets/images/hoist.svg?react"
 
 // Components
 import WeightInput from "../SubComponents/WeightInput/WeightInput"
+import { OBJECT_COMPONENTS_SIZE } from "../../data/constants"
 
 // Constants
-const OBJECT_COMPONENTS = {
-  seat_pilot: { icon: SeatPilot, size: 550 },
-  seat_pax: { icon: SeatPax, size: 500 },
-  cargo: { icon: Cargo, size: 400 },
-  skid: { icon: Skid, size: 400 },
-  weight: { icon: Weight, size: 400 },
-  hoist: { icon: Hoist, size: 400 },
+const OBJECT_COMPONENTS_ICONS = {
+  seat_pilot: SeatPilot,
+  seat_pax: SeatPax,
+  cargo: Cargo,
+  skid: Skid,
+  weight: Weight,
+  hoist: Hoist,
 }
 
 const fixedWeight = [35, 85, 90, 104]
@@ -44,6 +45,8 @@ const AircraftConfiguration = ({ configuration }) => {
 
   // Local state
   const [imageRatio, setImageRatio] = useState(1)
+
+  const units =  configuration.units
 
   // Data from Redux store
   const customWeight = useSelector(
@@ -160,8 +163,9 @@ const AircraftConfiguration = ({ configuration }) => {
             })
 
             const Component =
-              OBJECT_COMPONENTS[element.elementType].icon ?? SeatPax
-            const size = OBJECT_COMPONENTS[element.elementType].size ?? 500
+              OBJECT_COMPONENTS_ICONS[element.elementType] ?? SeatPax
+            let size = OBJECT_COMPONENTS_SIZE[element.elementType] ?? 500
+            units.length === "meters" && (size = size / 1000)
             const isOccupied = (weightByCode[element.displayCode] ?? 0) > 0
 
             return (

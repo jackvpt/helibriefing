@@ -365,7 +365,6 @@ const recomputeTotals = (state) => {
   )
 
   // Zero fuel
-
   state.trips[selectedTrip].zeroFuel.weight =
     state.emptyEquipped.weight +
     state.trips[selectedTrip].configurationElements.elements.reduce(
@@ -384,15 +383,11 @@ const recomputeTotals = (state) => {
 
   state.trips[selectedTrip].zeroFuel.arm = {
     longitudinal:
-      Math.floor(
-        state.trips[selectedTrip].zeroFuel.moments.longitudinal /
-          state.trips[selectedTrip].zeroFuel.weight,
-      ) || 0,
+      state.trips[selectedTrip].zeroFuel.moments.longitudinal /
+        state.trips[selectedTrip].zeroFuel.weight || 0,
     lateral:
-      Math.floor(
-        state.trips[selectedTrip].zeroFuel.moments.lateral /
-          state.trips[selectedTrip].zeroFuel.weight,
-      ) || 0,
+      state.trips[selectedTrip].zeroFuel.moments.lateral /
+        state.trips[selectedTrip].zeroFuel.weight || 0,
   }
 
   // Start trip weight

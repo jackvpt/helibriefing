@@ -3,19 +3,24 @@ import "./AircraftConfigurationAvatar.scss"
 // React
 import { useState } from "react"
 
+// Constants
+import { OBJECT_COMPONENTS_SIZE } from "../../data/constants"
+
 // Images
 import SeatPax from "../../assets/images/seat_pax.svg?react"
 import SeatPilot from "../../assets/images/seat_pilot.svg?react"
 
 // Constants
-const OBJECT_COMPONENTS = {
-  seat_pilot: { icon: SeatPilot, size: 550 },
-  seat_pax: { icon: SeatPax, size: 500 },
+const OBJECT_COMPONENTS_ICONS = {
+  seat_pilot: SeatPilot,
+  seat_pax: SeatPax,
 }
 
 const AircraftConfigurationAvatar = ({ configuration }) => {
   // Local state
   const [imageRatio, setImageRatio] = useState(1)
+
+  const units = configuration.units ?? ""
 
   const noSeatImage = configuration.noSeatImageSrc ?? ""
 
@@ -63,51 +68,57 @@ const AircraftConfigurationAvatar = ({ configuration }) => {
               transform: "translate(-50%, -50%) rotate(90deg)",
             }}
           />
-          
+
           {/** Objects */}
-          {configuration.elements.filter(element => element.elementType === "seat_pax" || element.elementType === "seat_pilot").map((element) => {
-            const { longitudinal, lateral } = element.arm
-            const displayOffset = element.displayOffset ?? {
-              longitudinal: 0,
-              lateral: 0,
-            }
-            const offsetLongitudinal = longitudinal + displayOffset.longitudinal
-            const offsetLateral = lateral + displayOffset.lateral
-
-            const { left: offsetLeft, top: offsetTop } = toPercent({
-              longitudinal: offsetLongitudinal,
-              lateral: offsetLateral,
-            })
-
-            const Component =
-              OBJECT_COMPONENTS[element.elementType].icon ?? SeatPax
-            const size = OBJECT_COMPONENTS[element.elementType].size ?? 500
-
-            return (
-              <div key={element.name}>
-
-                <div
-                  className="container__aircraftConfigurationAvatar--image--element"
-                  style={{
-                    left: `${offsetLeft - (OBJECT_SCALE_X(size) * 100) / 2}%`,
-                    top: `${offsetTop - (OBJECT_SCALE_Y(size) * 100) / 2}%`,
-                    width: `${OBJECT_SCALE_X(size) * 100}%`,
-                    height: `${OBJECT_SCALE_Y(size) * 100}%`,
-                  }}
-                >
-                  <Component
-                    className={`container__aircraftConfigurationAvatar--image--element--component component--occupied`}
-                    role="img"
-                    aria-label={`Siège ${element.displayCode}`}
-                    style={{
-                      transform: `rotate(${element.orientation ?? 0}deg)`,
-                      transformOrigin: "center",
-                    }}
-                  />
-                </div>
-              </div>
+          {configuration.elements
+            .filter(
+              (element) =>
+                element.elementType === "seat_pax" ||
+                element.elementType === "seat_pilot",
             )
-          })}
+            .map((element) => {
+              const { longitudinal, lateral } = element.arm
+              const displayOffset = element.displayOffset ?? {
+                longitudinal: 0,
+                lateral: 0,
+              }
+              const offsetLongitudinal =
+                longitudinal + displayOffset.longitudinal
+              const offsetLateral = lateral + displayOffset.lateral
+
+              const { left: offsetLeft, top: offsetTop } = toPercent({
+                longitudinal: offsetLongitudinal,
+                lateral: offsetLateral,
+              })
+
+              const Component =
+                OBJECT_COMPONENTS_ICONS[element.elementType] ?? SeatPax
+              let size = OBJECT_COMPONENTS_SIZE[element.elementType] ?? 500
+              units.length === "meters" && (size = size / 1000)
+              return (
+                <div key={element.name}>
+                  <div
+                    className="container__aircraftConfigurationAvatar--image--element"
+                    style={{
+                      left: `${offsetLeft - (OBJECT_SCALE_X(size) * 100) / 2}%`,
+                      top: `${offsetTop - (OBJECT_SCALE_Y(size) * 100) / 2}%`,
+                      width: `${OBJECT_SCALE_X(size) * 100}%`,
+                      height: `${OBJECT_SCALE_Y(size) * 100}%`,
+                    }}
+                  >
+                    <Component
+                      className={`container__aircraftConfigurationAvatar--image--element--component component--occupied`}
+                      role="img"
+                      aria-label={`Siège ${element.displayCode}`}
+                      style={{
+                        transform: `rotate(${element.orientation ?? 0}deg)`,
+                        transformOrigin: "center",
+                      }}
+                    />
+                  </div>
+                </div>
+              )
+            })}
         </div>
       </div>
     </>

@@ -71,6 +71,8 @@ const styles = StyleSheet.create({
 })
 
 const PrintDocument = ({ selectedAircraft, weightBalance, diagramProps }) => {
+  // Store
+  const units = selectedAircraft.units
   const { nbTrips } = getBalanceSheetData(weightBalance)
 
   // Balance sheet data, one per trip
@@ -86,6 +88,7 @@ const PrintDocument = ({ selectedAircraft, weightBalance, diagramProps }) => {
         >{`Balance sheet ${nbTrips > 1 ? `- Trip ${index + 1}` : ""}`}</Text>
         <BalanceSheetContent
           data={data}
+          units={units}
           Row={BalanceSheetRowPDF}
           Container={View}
         />

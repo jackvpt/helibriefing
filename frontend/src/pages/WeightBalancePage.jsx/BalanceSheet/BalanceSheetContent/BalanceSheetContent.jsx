@@ -1,4 +1,7 @@
-const BalanceSheetContent = ({ data, Row, Container }) => {
+// React
+import { formatNumber, numberDecimals } from "../../../../utils/formatNumber"
+
+const BalanceSheetContent = ({ data,units, Row, Container }) => {
   const {
     selectedTrip,
     nbTrips,
@@ -13,6 +16,9 @@ const BalanceSheetContent = ({ data, Row, Container }) => {
     end,
   } = data
 
+  const formatValue = (value) => {
+   return formatNumber(value, numberDecimals(units.length))
+  }
 
   return (
     <Container>
@@ -47,7 +53,6 @@ const BalanceSheetContent = ({ data, Row, Container }) => {
         weight={configuration.weight.value}
         momentLongitudinal={configuration.moments.longitudinal}
         momentLateral={configuration.moments.lateral}
-
       />
 
       {/* Empty equipped row */}
@@ -95,9 +100,9 @@ const BalanceSheetContent = ({ data, Row, Container }) => {
         item="Zero fuel"
         weight={zeroFuel.weight}
         momentLongitudinal={zeroFuel.moments.longitudinal}
-        armLongitudinal={zeroFuel.arm.longitudinal}
+        armLongitudinal={formatValue(zeroFuel.arm.longitudinal)}
         momentLateral={zeroFuel.moments.lateral}
-        armLateral={zeroFuel.arm.lateral}
+        armLateral={formatValue(zeroFuel.arm.lateral)}
         type="total"
       />
 
@@ -121,9 +126,9 @@ const BalanceSheetContent = ({ data, Row, Container }) => {
         item={selectedTrip === 0 ? "Take-off" : "Trip start"}
         weight={start.weight}
         momentLongitudinal={start.moments.longitudinal}
-        armLongitudinal={start.arm.longitudinal}
+        armLongitudinal={formatValue(start.arm.longitudinal)}
         momentLateral={start.moments.lateral}
-        armLateral={start.arm.lateral}
+        armLateral={formatValue(start.arm.lateral)}
         type="total"
       />
 
@@ -138,7 +143,7 @@ const BalanceSheetContent = ({ data, Row, Container }) => {
         type="total"
       />
 
-            {/* Bottom line */}
+      {/* Bottom line */}
       {fuel.endTotal > 0 && <Row />}
 
       {/* Trip end row */}
@@ -147,9 +152,9 @@ const BalanceSheetContent = ({ data, Row, Container }) => {
         item={selectedTrip === nbTrips - 1 ? "Landing" : "Trip end"}
         weight={end.weight}
         momentLongitudinal={end.moments.longitudinal}
-        armLongitudinal={end.arm.longitudinal}
+        armLongitudinal={formatValue(end.arm.longitudinal)}
         momentLateral={end.moments.lateral}
-        armLateral={end.arm.lateral}
+        armLateral={formatValue(end.arm.lateral)}
         type="total"
       />
     </Container>

@@ -24,6 +24,9 @@ export default class ConfigurationModel {
     /**  @type {string} */
     this.description = data.description
 
+    /** @type {string} */
+    this.units = data.units
+
     /** @type {Array} */
     this.elements =
       data.elements?.map((element) => new ConfigurationElementModel(element)) ||

@@ -12,6 +12,7 @@
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
+    width:70%;
   }
 
   &--envelopes {
@@ -21,18 +22,6 @@
     gap: 1rem;
     padding: 0.5rem;
     border: 1px solid #376996;
-    min-width: 375px;
-  }
-
-  &--hoveredHoistMove {
-    display: flex;
-    flex-direction: row;
-    justify-content: flex-start;
-    align-items: center;
-    padding: 0.5rem;
-    border: 1px solid #376996;
-    color:$text-color-2;
-    font-size:0.8rem;
-    height:36px;
+    width:30%;
   }
 }

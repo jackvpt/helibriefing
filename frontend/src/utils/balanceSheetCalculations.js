@@ -38,8 +38,8 @@ export const getBalanceSheetData = (weightBalance) => {
     }
 
     const arm = {
-      longitudinal: Math.floor(moments.longitudinal / weight),
-      lateral: Math.floor(moments.lateral / weight),
+      longitudinal: moments.longitudinal / weight,
+      lateral: moments.lateral / weight,
     }
 
     return {

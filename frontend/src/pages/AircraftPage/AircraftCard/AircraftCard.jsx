@@ -2,15 +2,15 @@
 import "./AircraftCard.scss"
 
 // Hooks
-import { useGetAllAircraftTypes } from "../../hooks/useAircraftTypes"
+import { useGetAllAircraftTypes } from "../../../hooks/useAircraftTypes"
 
 // 🛠️ Store
 import { useDispatch, useSelector } from "react-redux"
 import {
   setSelectedAircraftRegistration,
   setSelectedAircraftType,
-} from "../../store/features/settingsSlice"
-import { setAircraft, setFuelGroups } from "../../store/features/weightBalanceSlice"
+} from "../../../store/features/settingsSlice"
+import { setAircraft, setFuelGroups } from "../../../store/features/weightBalanceSlice"
 
 const AircraftCard = ({ aircraft }) => {
   // Data from hooks

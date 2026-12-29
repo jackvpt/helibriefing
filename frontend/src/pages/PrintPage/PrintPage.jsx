@@ -33,6 +33,7 @@ const PrintPage = () => {
   )
   const weightBalance = useSelector((state) => state.weightBalance)
   const diagramProps = useEnvelopeData()
+  console.log("diagramProps", diagramProps)
 
   const docPdf = useMemo(() => {
     if (!selectedAircraft || !diagramProps) return null
