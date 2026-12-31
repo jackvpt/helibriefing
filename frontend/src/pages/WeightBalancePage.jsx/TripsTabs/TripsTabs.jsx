@@ -153,37 +153,39 @@ const TripsTabs = () => {
       <div className="container__tripsTabs--content">
         {selectedTrip !== null && (
           <>
-            <div className="container__tripsTabs--content--sidePart">
-              <AircraftConfigurationElements />
-              <AircraftFuel aircraftType={selectedAircraft?.aircraftType} />
-              <WeightsReport />
+            <div className="container__tripsTabs--content--configuration">
+              <div className="container__tripsTabs--content--configuration--elements">
+                <AircraftConfigurationElements />
+                <AircraftFuel aircraftType={selectedAircraft?.aircraftType} />
+              </div>
+              {/* <WeightsReport /> */}
+              <AircraftConfiguration configuration={selectedConfiguration} />
             </div>
-            <AircraftConfiguration configuration={selectedConfiguration} />
-            <div className="container__tripsTabs--content--sidePart">
-              <div className="container__tripsTabs--content--sidePart--tabs">
+            <div className="container__tripsTabs--content--informations">
+              <div className="container__tripsTabs--content--informations--tabs">
                 <div
-                  className={`container__tripsTabs--content--sidePart--tabs--tab ${infoDisplayMode === "balanceSheet" ? "tab-active" : ""}`}
+                  className={`container__tripsTabs--content--informations--tabs--tab ${infoDisplayMode === "balanceSheet" ? "tab-active" : ""}`}
                   onClick={() => setInfoDisplayMode("balanceSheet")}
                 >
                   <h2>Balance sheet</h2>
                 </div>
                 {hasTripHoistSequence && (
                   <div
-                    className={`container__tripsTabs--content--sidePart--tabs--tab ${infoDisplayMode === "hoistSequence" ? "tab-active" : ""}`}
+                    className={`container__tripsTabs--content--informations--tabs--tab ${infoDisplayMode === "hoistSequence" ? "tab-active" : ""}`}
                     onClick={() => setInfoDisplayMode("hoistSequence")}
                   >
                     <h2>Hoist Sequence</h2>
                   </div>
                 )}
               </div>
-              <div className="container__tripsTabs--content--sidePart--content">
+              <div className="container__tripsTabs--content--informations--content">
                 <div
-                  className={`container__tripsTabs--content--sidePart--content--balanceSheet ${infoDisplayMode === "balanceSheet" ? "" : "displayMode-hidden"}`}
+                  className={`container__tripsTabs--content--informations--content--balanceSheet ${infoDisplayMode === "balanceSheet" ? "" : "displayMode-hidden"}`}
                 >
                   <BalanceSheet />
                 </div>
                 <div
-                  className={`container__tripsTabs--content--sidePart--content--hoistSequence ${infoDisplayMode === "hoistSequence" ? "" : "displayMode-hidden"}`}
+                  className={`container__tripsTabs--content--informations--content--hoistSequence ${infoDisplayMode === "hoistSequence" ? "" : "displayMode-hidden"}`}
                 >
                   <HoistSequence />
                 </div>

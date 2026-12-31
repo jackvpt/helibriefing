@@ -122,7 +122,7 @@
       border-bottom: 1px solid $text-color-2;
       border-top-right-radius: 0.5rem;
 
-      width: 10%;
+      padding: 0 1rem;
 
       &--icon {
         cursor: pointer;
@@ -145,15 +145,42 @@
     gap: 1rem;
     padding: 0.5rem;
 
-    @include responsive-extra-large-desktop {
+    @include responsive-full-hd {
       flex-direction: row;
     }
 
-    &--sidePart {
+    &--configuration {
       display: flex;
       flex-direction: column;
       border: 1px solid $primary-color-3;
 
+      @include responsive-tablet {
+        flex-direction: row;
+        justify-content: space-between;
+      }
+
+      @include responsive-full-hd {
+        width: 55%;
+      }
+
+      &--elements {
+        width: 100%;
+
+        @include responsive-tablet {
+          width: 42%;
+        }
+      }
+    }
+
+    &--informations {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      border: 1px solid $primary-color-3;
+
+      @include responsive-extra-large-desktop {
+        flex: 1;
+      }
       &--tabs {
         grid-row: 1;
         display: flex;

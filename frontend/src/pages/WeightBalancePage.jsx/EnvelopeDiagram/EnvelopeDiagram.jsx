@@ -135,13 +135,17 @@ const EnvelopeDiagram = ({
         <path className="container__envelopeDiagram--envelope" d={path} />
       </g>
 
+
       {/* Extra Envelope (clipped to the plot area) */}
+{extraEnvelope && (
       <g clipPath={`url(#${clipId})`}>
         <path
           className="container__envelopeDiagram--extraEnvelope"
           d={extraPath}
         />
       </g>
+      )}
+
 
       {/* Grid + ticks */}
       {getTicks(xMinimum, xMaximum).map((v) => (

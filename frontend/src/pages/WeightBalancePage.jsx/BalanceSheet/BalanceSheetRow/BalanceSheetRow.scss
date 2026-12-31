@@ -7,8 +7,7 @@
   align-items: center;
   gap: 1rem;
   padding: 0.25rem 0;
-    border-bottom: 1px solid $text-color-1;
-
+  border-bottom: 1px solid $text-color-1;
 
   * {
     font-size: 0.8rem;
@@ -16,30 +15,25 @@
   }
 
   &--item {
-    width: 7rem;
+    flex: 22 1 0;
+    min-width: 0;
+    box-sizing: border-box;
     color: $text-color-2;
     padding: 0 0.25rem;
   }
 
-  &--weight {
-    width: 4rem;
+  &--weight,
+  &--armLongitudinal,
+  &--armLateral {
+    flex: 12 1 0;
+    min-width: 0;
     text-align: center;
   }
 
-  &--armLongitudinal {
-    width: 4rem;
-    text-align: center;
-  }
-  &--momentLongitudinal {
-    width: 6rem;
-    text-align: center;
-  }
-  &--armLateral {
-    width: 4rem;
-    text-align: center;
-  }
+  &--momentLongitudinal,
   &--momentLateral {
-    width: 6rem;
+    flex: 21 1 0;
+    min-width: 0;
     text-align: center;
   }
 }
@@ -66,4 +60,10 @@
   }
 }
 
+.responsiveDisplay {
+  display: none;
 
+  @include responsive-tablet {
+    display: block;
+  }
+}

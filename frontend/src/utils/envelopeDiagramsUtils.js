@@ -1,6 +1,6 @@
-const WIDTH = 800
-const HEIGHT = 450
-const MARGIN = { top: 10, right: 24, bottom: 80, left: 72 }
+const WIDTH = 1200
+const HEIGHT = 600
+const MARGIN = { top: 20, right: 24, bottom: 80, left: 100 }
 const TAKEOFF_POINT_SIZE = 10
 const START_POINT_SIZE = 6
 const LANDING_POINT_SIZE = 5

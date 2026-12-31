@@ -2,33 +2,30 @@
 
 .container__envelopeDiagram {
   width: 100%;
-  max-width: 640px;
-  max-height: 300px;
-  height: 100%;
   color: $text-color-2;
-
+  
   &--grid {
     stroke: $text-color-2;
   }
-
+  
   &--frame {
     fill: $primary-color-5;
     cursor: crosshair;
   }
-
+  
   .frame--outOfLimits {
     stroke: red;
     stroke-width: 4;
   }
-
+  
   &--tick {
     fill: $text-color-2;
-    font-size: 12px;
+    font-size: 24px;
   }
 
   &--axisLabel {
-    fill: currentColor;
-    font-size: 14px;
+    fill: $text-color-2;
+    font-size: 24px;
   }
 
   &--backgroundEnvelope {

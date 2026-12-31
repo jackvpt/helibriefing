@@ -2,26 +2,37 @@
 
 .container__weightBalancePage {
   display: flex;
-  flex-direction: row;
+  flex-direction: column;
   justify-content: flex-start;
   padding: 1rem;
   gap: 1rem;
-  flex-wrap: wrap;
+
+  @include responsive-large-desktop {
+    flex-direction: row;
+  }
 
   &--configuration {
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
-    width:70%;
+
+    @include responsive-large-desktop {
+      width: 70%;
+    }
+
+    @include responsive-extra-large-desktop {
+      width: 70%;
+    }
   }
 
   &--envelopes {
     display: flex;
-    flex:1;
     flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    flex: 1;
     gap: 1rem;
     padding: 0.5rem;
-    border: 1px solid #376996;
-    width:30%;
+    border: 1px solid $primary-color-3;
   }
 }

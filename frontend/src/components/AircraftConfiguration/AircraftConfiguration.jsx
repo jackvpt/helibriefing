@@ -46,7 +46,7 @@ const AircraftConfiguration = ({ configuration }) => {
   // Local state
   const [imageRatio, setImageRatio] = useState(1)
 
-  const units =  configuration.units
+  const units = configuration.units
 
   // Data from Redux store
   const customWeight = useSelector(
@@ -227,14 +227,14 @@ const AircraftConfiguration = ({ configuration }) => {
         <div className="container__aircraftConfiguration--image--customWeight">
           <div className="container__aircraftConfiguration--image--customWeight--name">
             Custom weight
+            <WeightInput
+              value={customWeight}
+              onChange={(weight) =>
+                dispatch(setCustomWeight(weight === null ? 0 : Number(weight)))
+              }
+              trash={false}
+            />
           </div>
-          <WeightInput
-            value={customWeight}
-            onChange={(weight) =>
-              dispatch(setCustomWeight(weight === null ? 0 : Number(weight)))
-            }
-            trash={false}
-          />
           <div className="container__aircraftConfiguration--image--customWeight--buttonsBlock">
             {fixedWeight.map((weight) => (
               <button

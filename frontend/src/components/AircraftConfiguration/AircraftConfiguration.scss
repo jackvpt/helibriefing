@@ -2,13 +2,13 @@
 
 .container__aircraftConfiguration {
   display: flex;
-  position: relative;
   flex-direction: column;
+  align-items: center;
+  flex: 1;
+  position: relative;
   gap: 0.5rem;
   padding: 0.5rem;
   border: 1px solid $primary-color-3;
-  max-width: 500px;
-  height: 100%;
 
   &--tools {
     position: absolute;
@@ -35,9 +35,10 @@
   }
 
   &--image {
+    display: flex;
     position: relative;
     isolation: isolate;
-    width: 100%;
+    width: 50%;
     max-width: 200px;
     aspect-ratio: 1 / 1;
 
@@ -46,8 +47,6 @@
       position: absolute;
       top: 50%;
       left: 50%;
-      max-width: none;
-      max-height: none;
     }
 
     &--offsetLine {
@@ -125,17 +124,25 @@
 
     &--customWeight {
       display: flex;
-      flex-direction: row;
-      justify-content: center;
+      flex-direction: column;
+      justify-content: flex-start;
+      align-items: center;
       gap: 1rem;
       width: 100%;
-      max-width: 500px;
       color: $text-color-2;
+
+      &--name {
+        display: flex;
+        flex-direction: row;
+        justify-content: flex-start;
+        align-items: center;
+        gap: 0.5rem;
+      }
 
       &--buttonsBlock {
         display: flex;
         flex-direction: row;
-        justify-content: center;
+        justify-content: space-between;
         gap: 0.5rem;
 
         &--button {
@@ -144,8 +151,8 @@
           justify-content: center;
           align-items: center;
           padding: 0.25rem;
-          width: 1.5rem;
           font-size: 12px;
+          width: 2rem;
           border: none;
           border-radius: 4px;
           background-color: $primary-color-4;
