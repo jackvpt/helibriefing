@@ -1,8 +1,5 @@
 import "./AircraftConfigurationAvatar.scss"
 
-// React
-import { useState } from "react"
-
 // Constants
 import { OBJECT_COMPONENTS_SIZE } from "../../data/constants"
 
@@ -10,118 +7,112 @@ import { OBJECT_COMPONENTS_SIZE } from "../../data/constants"
 import SeatPax from "../../assets/images/seat_pax.svg?react"
 import SeatPilot from "../../assets/images/seat_pilot.svg?react"
 
-// Constants
-const OBJECT_COMPONENTS_ICONS = {
+const SEAT_ICONS = {
   seat_pilot: SeatPilot,
   seat_pax: SeatPax,
 }
 
+const DEFAULT_IMAGE = "/default-avatar.png"
+const DEFAULT_SIZE = 500
+const BLOCK = "container__aircraftConfigurationAvatar"
+
 const AircraftConfigurationAvatar = ({ configuration }) => {
-  // Local state
-  const [imageRatio, setImageRatio] = useState(1)
+  const {
+    name,
+    units,
+    noSeatImage,
+    noSeatImageSrc,
+    elements = [],
+  } = configuration
 
-  const units = configuration.units ?? ""
+  const minLongitudinal = noSeatImage?.min_longitudinal ?? 0
+  const maxLongitudinal = noSeatImage?.max_longitudinal ?? 0
+  const minLateral = noSeatImage?.min_lateral ?? 0
+  const maxLateral = noSeatImage?.max_lateral ?? 0
 
-  const noSeatImage = configuration.noSeatImageSrc ?? ""
+  const spanLongitudinal = maxLongitudinal - minLongitudinal
+  const spanLateral = Math.abs(maxLateral - minLateral)
+  const hasBounds = spanLongitudinal > 0 && spanLateral > 0
 
-  const MM_NOSE = configuration.noSeatImage?.min_longitudinal ?? 0
-  const MM_REAR = configuration.noSeatImage?.max_longitudinal ?? 0
-  const MM_LEFT = configuration.noSeatImage?.min_lateral ?? 0
-  const MM_RIGHT = configuration.noSeatImage?.max_lateral ?? 0
-  const SPAN_LONGITUDINAL = MM_REAR - MM_NOSE
-  const SPAN_LATERAL = Math.abs(MM_LEFT - MM_RIGHT)
+  // Ratio largeur / hauteur de l'image source (avant rotation)
+  const imageRatio = hasBounds ? spanLongitudinal / spanLateral : 1
 
-  const OBJECT_SCALE_X = (size) => size / SPAN_LATERAL
-  const OBJECT_SCALE_Y = (size) => size / SPAN_LONGITUDINAL
+  const seats = hasBounds
+    ? elements.filter(({ elementType }) => elementType in SEAT_ICONS)
+    : []
 
-  const toPercent = ({ longitudinal, lateral }) => ({
-    top: ((longitudinal - MM_NOSE) / SPAN_LONGITUDINAL) * 100,
-    left: 100 - ((MM_RIGHT - lateral) / SPAN_LATERAL) * 100,
-  })
+  const getSeatStyle = ({ elementType, arm, displayOffset }) => {
+    const longitudinal = arm.longitudinal + (displayOffset?.longitudinal ?? 0)
+    const lateral = arm.lateral + (displayOffset?.lateral ?? 0)
+
+    const baseSize = OBJECT_COMPONENTS_SIZE[elementType] ?? DEFAULT_SIZE
+    const size = units?.length === "meters" ? baseSize / 1000 : baseSize
+
+    const width = (size / spanLateral) * 100
+    const height = (size / spanLongitudinal) * 100
+    const centerX = 100 - ((maxLateral - lateral) / spanLateral) * 100
+    const centerY =
+      ((longitudinal - minLongitudinal) / spanLongitudinal) * 100
+
+    return {
+      left: `${centerX - width / 2}%`,
+      top: `${centerY - height / 2}%`,
+      width: `${width}%`,
+      height: `${height}%`,
+    }
+  }
+
+  const handleImageError = (e) => {
+    if (e.currentTarget.src.endsWith(DEFAULT_IMAGE)) return
+    e.currentTarget.src = DEFAULT_IMAGE
+  }
 
   return (
-    <>
-      <div className="container__aircraftConfigurationAvatar">
-        <div
-          className="container__aircraftConfigurationAvatar--image"
-          style={{ aspectRatio: `${1 / imageRatio}` }}
-        >
-          <img
-            className="container__aircraftConfigurationAvatar--image--aircraft"
-            src={noSeatImage}
-            alt={`Picture of ${configuration.name}`}
-            onLoad={(e) =>
-              setImageRatio(
-                e.currentTarget.naturalWidth / e.currentTarget.naturalHeight,
-              )
-            }
-            onError={(e) => {
-              e.currentTarget.onerror = null
-              e.currentTarget.src = "/default-avatar.png"
-            }}
-            style={{
-              position: "absolute",
-              top: "50%",
-              left: "50%",
-              width: `${imageRatio * 100}%`,
-              height: `${100 / imageRatio}%`,
-              transform: "translate(-50%, -50%) rotate(90deg)",
-            }}
-          />
+    <div className={BLOCK}>
+      <div
+        className={`${BLOCK}--image`}
+        style={{ aspectRatio: `${1 / imageRatio}` }}
+      >
+        <img
+          key={noSeatImageSrc}
+          className={`${BLOCK}--image--aircraft`}
+          src={noSeatImageSrc || DEFAULT_IMAGE}
+          alt={`Picture of ${name}`}
+          onError={handleImageError}
+          style={{
+            position: "absolute",
+            top: "50%",
+            left: "50%",
+            width: `${imageRatio * 100}%`,
+            height: `${100 / imageRatio}%`,
+            maxWidth: "none",
+            transform: "translate(-50%, -50%) rotate(90deg)",
+          }}
+        />
 
-          {/** Objects */}
-          {configuration.elements
-            .filter(
-              (element) =>
-                element.elementType === "seat_pax" ||
-                element.elementType === "seat_pilot",
-            )
-            .map((element) => {
-              const { longitudinal, lateral } = element.arm
-              const displayOffset = element.displayOffset ?? {
-                longitudinal: 0,
-                lateral: 0,
-              }
-              const offsetLongitudinal =
-                longitudinal + displayOffset.longitudinal
-              const offsetLateral = lateral + displayOffset.lateral
+        {seats.map((seat) => {
+          const Seat = SEAT_ICONS[seat.elementType]
 
-              const { left: offsetLeft, top: offsetTop } = toPercent({
-                longitudinal: offsetLongitudinal,
-                lateral: offsetLateral,
-              })
-
-              const Component =
-                OBJECT_COMPONENTS_ICONS[element.elementType] ?? SeatPax
-              let size = OBJECT_COMPONENTS_SIZE[element.elementType] ?? 500
-              units.length === "meters" && (size = size / 1000)
-              return (
-                <div key={element.name}>
-                  <div
-                    className="container__aircraftConfigurationAvatar--image--element"
-                    style={{
-                      left: `${offsetLeft - (OBJECT_SCALE_X(size) * 100) / 2}%`,
-                      top: `${offsetTop - (OBJECT_SCALE_Y(size) * 100) / 2}%`,
-                      width: `${OBJECT_SCALE_X(size) * 100}%`,
-                      height: `${OBJECT_SCALE_Y(size) * 100}%`,
-                    }}
-                  >
-                    <Component
-                      className={`container__aircraftConfigurationAvatar--image--element--component component--occupied`}
-                      role="img"
-                      aria-label={`Siège ${element.displayCode}`}
-                      style={{
-                        transform: `rotate(${element.orientation ?? 0}deg)`,
-                        transformOrigin: "center",
-                      }}
-                    />
-                  </div>
-                </div>
-              )
-            })}
-        </div>
+          return (
+            <div
+              key={seat.name}
+              className={`${BLOCK}--image--element`}
+              style={getSeatStyle(seat)}
+            >
+              <Seat
+                className={`${BLOCK}--image--element--component component--occupied`}
+                role="img"
+                aria-label={`Siège ${seat.displayCode}`}
+                style={{
+                  transform: `rotate(${seat.orientation ?? 0}deg)`,
+                  transformOrigin: "center",
+                }}
+              />
+            </div>
+          )
+        })}
       </div>
-    </>
+    </div>
   )
 }
 

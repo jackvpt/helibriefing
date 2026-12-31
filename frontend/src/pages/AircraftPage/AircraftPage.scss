@@ -1,10 +1,30 @@
-@use "../../styles/utils/variables" as *;
-@use "../../styles/utils/mixins" as *;
+@use "../../styles/utils" as *;
 
 .container__aircraftPage {
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
   padding: 1rem;
-  gap:1rem;
+  gap: 2rem;
+
+  &--group {
+    display: flex;
+    flex-direction: column;
+
+    gap: 0.5rem;
+
+    h2 {
+      color: $text-color-2;
+    }
+
+    &--aircrafts {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-left:1rem;
+      padding-left: 1rem;
+      border-left: 2px solid $text-color-2;
+    }
+  }
 }

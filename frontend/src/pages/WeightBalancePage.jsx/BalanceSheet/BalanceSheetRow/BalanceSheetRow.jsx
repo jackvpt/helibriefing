@@ -16,7 +16,6 @@ const BalanceSheetRow = ({
   if (category !== "bottomLine" && (!weight || weight === 0)) return null
 
   const formattedValue = (value) => {
-    console.log(isNaN(value), value)
     if (value === "" || value === null || value === undefined) return ""
     if (isNaN(value)) return value
     return formatNumber(value)

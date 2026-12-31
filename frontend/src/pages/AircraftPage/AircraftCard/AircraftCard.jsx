@@ -29,6 +29,7 @@ const AircraftCard = ({ aircraft }) => {
   )
   const isActive =
     selectedAircraft && selectedAircraft.registration === aircraft.registration
+
   const avatarSrc = aircraft.avatarSrc ?? ""
 
   // Local functions

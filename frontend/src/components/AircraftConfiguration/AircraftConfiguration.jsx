@@ -2,7 +2,7 @@
 import "./AircraftConfiguration.scss"
 
 // React
-import { useState } from "react"
+import { Fragment } from "react"
 import { useDispatch, useSelector } from "react-redux"
 
 // Store
@@ -11,7 +11,6 @@ import { updateConfigurationElementWeight } from "../../store/features/weightBal
 
 // FontAwesome
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
-
 import { faTrash } from "@fortawesome/free-solid-svg-icons"
 
 // Images
@@ -24,10 +23,11 @@ import Hoist from "../../assets/images/hoist.svg?react"
 
 // Components
 import WeightInput from "../SubComponents/WeightInput/WeightInput"
-import { OBJECT_COMPONENTS_SIZE } from "../../data/constants"
 
 // Constants
-const OBJECT_COMPONENTS_ICONS = {
+import { OBJECT_COMPONENTS_SIZE } from "../../data/constants"
+
+const OBJECT_ICONS = {
   seat_pilot: SeatPilot,
   seat_pax: SeatPax,
   cargo: Cargo,
@@ -36,222 +36,218 @@ const OBJECT_COMPONENTS_ICONS = {
   hoist: Hoist,
 }
 
-const fixedWeight = [35, 85, 90, 104]
+const FIXED_WEIGHTS = [35, 85, 90, 104]
+const DEFAULT_IMAGE = "/default-avatar.png"
+const DEFAULT_SIZE = 500
+const BLOCK = "container__aircraftConfiguration"
 
 const AircraftConfiguration = ({ configuration }) => {
+  const {
+    name,
+    units,
+    noSeatImage,
+    noSeatImageSrc,
+    elements = [],
+  } = configuration
+
   // Redux store
   const dispatch = useDispatch()
   const selectedTrip = useSelector((state) => state.weightBalance.selectedTrip)
-
-  // Local state
-  const [imageRatio, setImageRatio] = useState(1)
-
-  const units = configuration.units
-
-  // Data from Redux store
   const customWeight = useSelector(
     (state) => state.settings.customization.customWeight,
   )
-
   const storeElements = useSelector(
     (state) =>
       state.weightBalance.trips[selectedTrip].configurationElements.elements,
   )
 
-  const noSeatImage = configuration.noSeatImageSrc ?? ""
-
-  const MM_NOSE = configuration.noSeatImage?.min_longitudinal ?? 0
-  const MM_REAR = configuration.noSeatImage?.max_longitudinal ?? 0
-  const MM_LEFT = configuration.noSeatImage?.min_lateral ?? 0
-  const MM_RIGHT = configuration.noSeatImage?.max_lateral ?? 0
-  const SPAN_LONGITUDINAL = MM_REAR - MM_NOSE
-  const SPAN_LATERAL = Math.abs(MM_LEFT - MM_RIGHT)
-
-  const OBJECT_SCALE_X = (size) => size / SPAN_LATERAL
-  const OBJECT_SCALE_Y = (size) => size / SPAN_LONGITUDINAL
-
-  const toPercent = ({ longitudinal, lateral }) => ({
-    top: ((longitudinal - MM_NOSE) / SPAN_LONGITUDINAL) * 100,
-    left: 100 - ((MM_RIGHT - lateral) / SPAN_LATERAL) * 100,
-  })
-
-  // Local functions
   const weightByCode = Object.fromEntries(
     storeElements.map((e) => [e.displayCode, e.weight]),
   )
 
-  const handleObjectClick = (element) => () => {
-    const currentWeight = weightByCode[element.displayCode] ?? 0
-    const newWeight = currentWeight === customWeight ? 0 : customWeight
+  // Geometry
+  const minLongitudinal = noSeatImage?.min_longitudinal ?? 0
+  const maxLongitudinal = noSeatImage?.max_longitudinal ?? 0
+  const minLateral = noSeatImage?.min_lateral ?? 0
+  const maxLateral = noSeatImage?.max_lateral ?? 0
 
+  const spanLongitudinal = maxLongitudinal - minLongitudinal
+  const spanLateral = Math.abs(maxLateral - minLateral)
+  const hasBounds = spanLongitudinal > 0 && spanLateral > 0
+  const imageRatio = hasBounds ? spanLongitudinal / spanLateral : 1
+
+  const toPercent = (longitudinal, lateral) => ({
+    x: 100 - ((maxLateral - lateral) / spanLateral) * 100,
+    y: ((longitudinal - minLongitudinal) / spanLongitudinal) * 100,
+  })
+
+  // Handlers
+  const updateWeight = (displayCode, weight) =>
     dispatch(
       updateConfigurationElementWeight({
         tripIndex: selectedTrip,
-        displayCode: element.displayCode,
-        weight: newWeight,
+        displayCode,
+        weight,
       }),
+    )
+
+  const toggleElement = (displayCode) => {
+    const currentWeight = weightByCode[displayCode] ?? 0
+    updateWeight(
+      displayCode,
+      currentWeight === customWeight ? 0 : customWeight,
     )
   }
 
-  const handleClearClick = () => {
-    dispatch(
-      updateConfigurationElementWeight({
-        tripIndex: selectedTrip,
-        displayCode: "allItems",
-        weight: 0,
-      }),
+  const handleKeyDown = (displayCode) => (e) => {
+    if (e.key !== "Enter" && e.key !== " ") return
+    e.preventDefault()
+    toggleElement(displayCode)
+  }
+
+  const handleImageError = (e) => {
+    if (e.currentTarget.src.endsWith(DEFAULT_IMAGE)) return
+    e.currentTarget.src = DEFAULT_IMAGE
+  }
+
+  const renderElement = (element) => {
+    const { displayCode, elementType, arm, displayOffset, orientation } =
+      element
+
+    const origin = toPercent(arm.longitudinal, arm.lateral)
+    const center = toPercent(
+      arm.longitudinal + (displayOffset?.longitudinal ?? 0),
+      arm.lateral + (displayOffset?.lateral ?? 0),
+    )
+
+    const baseSize = OBJECT_COMPONENTS_SIZE[elementType] ?? DEFAULT_SIZE
+    const size = units?.length === "meters" ? baseSize / 1000 : baseSize
+    const width = (size / spanLateral) * 100
+    const height = (size / spanLongitudinal) * 100
+
+    const weight = weightByCode[displayCode] ?? 0
+    const isOccupied = weight > 0
+    const Icon = OBJECT_ICONS[elementType] ?? SeatPax
+
+    return (
+      <Fragment key={element.name}>
+        <div className={`${BLOCK}--image--offsetLine`}>
+          <svg width="100%" height="100%" style={{ overflow: "visible" }}>
+            <line
+              x1={`${origin.x}%`}
+              y1={`${origin.y}%`}
+              x2={`${center.x}%`}
+              y2={`${center.y}%`}
+              stroke="currentColor"
+              strokeWidth="2"
+            />
+            <circle
+              cx={`${origin.x}%`}
+              cy={`${origin.y}%`}
+              r="4"
+              fill="black"
+            />
+          </svg>
+        </div>
+
+        <div
+          className={`${BLOCK}--image--element`}
+          role="button"
+          tabIndex={0}
+          aria-pressed={isOccupied}
+          aria-label={`${displayCode} ${isOccupied ? weight : ""}`}
+          onClick={() => toggleElement(displayCode)}
+          onKeyDown={handleKeyDown(displayCode)}
+          style={{
+            left: `${center.x - width / 2}%`,
+            top: `${center.y - height / 2}%`,
+            width: `${width}%`,
+            height: `${height}%`,
+          }}
+        >
+          <div
+            className={`${BLOCK}--image--element--text ${isOccupied ? "text--occupied" : ""}`}
+          >
+            {displayCode}
+          </div>
+
+          <div className={`${BLOCK}--image--element--weight`}>
+            {isOccupied ? weight : ""}
+          </div>
+
+          <Icon
+            className={`${BLOCK}--image--element--component ${isOccupied ? "component--occupied" : ""}`}
+            aria-hidden="true"
+            style={{
+              transform: `rotate(${orientation ?? 0}deg)`,
+              transformOrigin: "center",
+            }}
+          />
+        </div>
+      </Fragment>
     )
   }
 
   return (
-    <>
-      <div className="container__aircraftConfiguration">
-        <div className="container__aircraftConfiguration--tools">
-          <button
-            type="button"
-            className="container__aircraftConfiguration--tools--button buttonClear"
-            onClick={() => handleClearClick()}
-          >
-            <FontAwesomeIcon icon={faTrash} /> Reset
-          </button>
-        </div>
-        <div
-          className="container__aircraftConfiguration--image"
-          style={{ aspectRatio: `${1 / imageRatio}` }}
+    <div className={BLOCK}>
+      <div className={`${BLOCK}--tools`}>
+        <button
+          type="button"
+          className={`${BLOCK}--tools--button buttonClear`}
+          onClick={() => updateWeight("allItems", 0)}
         >
-          <img
-            className="container__aircraftConfiguration--image--aircraft"
-            src={noSeatImage}
-            alt={`Picture of ${configuration.name}`}
-            onLoad={(e) =>
-              setImageRatio(
-                e.currentTarget.naturalWidth / e.currentTarget.naturalHeight,
-              )
-            }
-            onError={(e) => {
-              e.currentTarget.onerror = null
-              e.currentTarget.src = "/default-avatar.png"
-            }}
-            style={{
-              position: "absolute",
-              top: "50%",
-              left: "50%",
-              width: `${imageRatio * 100}%`,
-              height: `${100 / imageRatio}%`,
-              transform: "translate(-50%, -50%) rotate(90deg)",
-            }}
+          <FontAwesomeIcon icon={faTrash} /> Reset
+        </button>
+      </div>
+
+      <div
+        className={`${BLOCK}--image`}
+        style={{ aspectRatio: `${1 / imageRatio}` }}
+      >
+        <img
+          key={noSeatImageSrc}
+          className={`${BLOCK}--image--aircraft`}
+          src={noSeatImageSrc || DEFAULT_IMAGE}
+          alt={`Picture of ${name}`}
+          onError={handleImageError}
+          style={{
+            position: "absolute",
+            top: "50%",
+            left: "50%",
+            width: `${imageRatio * 100}%`,
+            height: `${100 / imageRatio}%`,
+            maxWidth: "none",
+            transform: "translate(-50%, -50%) rotate(90deg)",
+          }}
+        />
+
+        {hasBounds && elements.map(renderElement)}
+      </div>
+
+      <div className={`${BLOCK}--image--customWeight`}>
+        <div className={`${BLOCK}--image--customWeight--name`}>
+          Custom weight
+          <WeightInput
+            value={customWeight}
+            onChange={(weight) => dispatch(setCustomWeight(Number(weight ?? 0)))}
+            trash={false}
           />
-
-          {/** Objects */}
-          {configuration.elements.map((element) => {
-            const { longitudinal, lateral } = element.arm
-            const displayOffset = element.displayOffset ?? {
-              longitudinal: 0,
-              lateral: 0,
-            }
-            const offsetLongitudinal = longitudinal + displayOffset.longitudinal
-            const offsetLateral = lateral + displayOffset.lateral
-
-            const { left, top } = toPercent({
-              longitudinal,
-              lateral,
-            })
-
-            const { left: offsetLeft, top: offsetTop } = toPercent({
-              longitudinal: offsetLongitudinal,
-              lateral: offsetLateral,
-            })
-
-            const Component =
-              OBJECT_COMPONENTS_ICONS[element.elementType] ?? SeatPax
-            let size = OBJECT_COMPONENTS_SIZE[element.elementType] ?? 500
-            units.length === "meters" && (size = size / 1000)
-            const isOccupied = (weightByCode[element.displayCode] ?? 0) > 0
-
-            return (
-              <div key={element.name}>
-                <div className="container__aircraftConfiguration--image--offsetLine">
-                  <svg
-                    width="100%"
-                    height="100%"
-                    style={{ overflow: "visible" }}
-                  >
-                    <line
-                      x1={`${left}%`}
-                      y1={`${top}%`}
-                      x2={`${offsetLeft}%`}
-                      y2={`${offsetTop}%`}
-                      stroke="currentColor"
-                      strokeWidth="2"
-                    />
-                    <circle cx={`${left}%`} cy={`${top}%`} r="4" fill="black" />
-                  </svg>
-                </div>
-
-                <div
-                  className="container__aircraftConfiguration--image--element"
-                  onClick={handleObjectClick(element)}
-                  style={{
-                    left: `${offsetLeft - (OBJECT_SCALE_X(size) * 100) / 2}%`,
-                    top: `${offsetTop - (OBJECT_SCALE_Y(size) * 100) / 2}%`,
-                    width: `${OBJECT_SCALE_X(size) * 100}%`,
-                    height: `${OBJECT_SCALE_Y(size) * 100}%`,
-                  }}
-                >
-                  <div
-                    className={`container__aircraftConfiguration--image--element--text ${isOccupied ? "text--occupied" : ""}`}
-                  >
-                    {element.displayCode}
-                  </div>
-
-                  <div className="container__aircraftConfiguration--image--element--weight">
-                    {weightByCode[element.displayCode] > 0
-                      ? weightByCode[element.displayCode]
-                      : ""}
-                  </div>
-
-                  <Component
-                    className={`container__aircraftConfiguration--image--element--component ${isOccupied ? "component--occupied" : ""}`}
-                    role="img"
-                    aria-label={`Siège ${element.displayCode}`}
-                    style={{
-                      transform: `rotate(${element.orientation ?? 0}deg)`,
-                      transformOrigin: "center",
-                    }}
-                  />
-                </div>
-              </div>
-            )
-          })}
         </div>
-        <div className="container__aircraftConfiguration--image--customWeight">
-          <div className="container__aircraftConfiguration--image--customWeight--name">
-            Custom weight
-            <WeightInput
-              value={customWeight}
-              onChange={(weight) =>
-                dispatch(setCustomWeight(weight === null ? 0 : Number(weight)))
-              }
-              trash={false}
-            />
-          </div>
-          <div className="container__aircraftConfiguration--image--customWeight--buttonsBlock">
-            {fixedWeight.map((weight) => (
-              <button
-                key={weight}
-                type="button"
-                className="container__aircraftConfiguration--image--customWeight--buttonsBlock--button"
-                aria-controls={"Fixed weight"}
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() => dispatch(setCustomWeight(weight))}
-              >
-                {weight}
-              </button>
-            ))}
-          </div>
+        <div className={`${BLOCK}--image--customWeight--buttonsBlock`}>
+          {FIXED_WEIGHTS.map((weight) => (
+            <button
+              key={weight}
+              type="button"
+              className={`${BLOCK}--image--customWeight--buttonsBlock--button`}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => dispatch(setCustomWeight(weight))}
+            >
+              {weight}
+            </button>
+          ))}
         </div>
       </div>
-    </>
+    </div>
   )
 }
 

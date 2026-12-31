@@ -3,8 +3,16 @@
 
 .container__configurationPage {
   display: flex;
-  flex-direction: row;
+  flex-direction: column;
   justify-content: flex-start;
-  padding: 1rem;
-  gap:1rem;
+  align-items: center;
+  flex-wrap: wrap;
+  padding:0 1rem;
+  gap: 1rem;
+
+  @include responsive-tablet {
+    flex-direction: row;
+    justify-content: flex-start;
+    padding: 1rem;
+  }
 }
