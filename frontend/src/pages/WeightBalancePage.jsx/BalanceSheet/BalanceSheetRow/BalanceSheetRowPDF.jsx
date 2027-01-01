@@ -1,9 +1,6 @@
 // PDF
 import { View, Text, StyleSheet } from "@react-pdf/renderer"
 
-// Utils
-import { formatNumber } from "../../../../utils/formatNumber"
-
 const styles = StyleSheet.create({
   bottomLine: {
     borderBottom: "1pt solid #000",
@@ -59,10 +56,6 @@ const BalanceSheetRowPDF = ({
 }) => {
   if (category !== "bottomLine" && (!weight || weight === 0)) return null
 
-  const formatValue = (value, decimals) =>{
-    if (category === "header") return value
-    return formatNumber(value, decimals)
-  }
   return (
     <View
       wrap={false}
@@ -76,11 +69,11 @@ const BalanceSheetRowPDF = ({
       {category !== "bottomLine" && (
         <>
           <Text style={styles.item}>{item}</Text>
-          <Text style={styles.weight}>{formatValue(weight)}</Text>
-          <Text style={styles.arm}>{formatValue(armLongitudinal, 2)}</Text>
-          <Text style={styles.moment}>{formatValue(momentLongitudinal)}</Text>
-          <Text style={styles.arm}>{formatValue(armLateral, 2)}</Text>
-          <Text style={styles.moment}>{formatValue(momentLateral)}</Text>
+          <Text style={styles.weight}>{weight}</Text>
+          <Text style={styles.arm}>{armLongitudinal}</Text>
+          <Text style={styles.moment}>{momentLongitudinal}</Text>
+          <Text style={styles.arm}>{armLateral}</Text>
+          <Text style={styles.moment}>{momentLateral}</Text>
         </>
       )}
     </View>

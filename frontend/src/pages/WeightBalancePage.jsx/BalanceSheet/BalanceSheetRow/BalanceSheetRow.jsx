@@ -1,9 +1,6 @@
 // Styles
 import "./BalanceSheetRow.scss"
 
-// Utils
-import { formatNumber } from "../../../../utils/formatNumber"
-
 const BalanceSheetRow = ({
   category = "",
   item = "",
@@ -15,12 +12,6 @@ const BalanceSheetRow = ({
 }) => {
   if (category !== "bottomLine" && (!weight || weight === 0)) return null
 
-  const formattedValue = (value) => {
-    if (value === "" || value === null || value === undefined) return ""
-    if (isNaN(value)) return value
-    return formatNumber(value)
-  }
-
   return (
     <div className={`container__balanceSheetRow row--${category}`}>
       {category !== "bottomLine" && (
@@ -30,22 +21,22 @@ const BalanceSheetRow = ({
           <div
             className={`container__balanceSheetRow--armLongitudinal responsiveDisplay`}
           >
-            {formattedValue(armLongitudinal)}
+            {armLongitudinal}
           </div>
           <div
             className={`container__balanceSheetRow--momentLongitudinal responsiveDisplay`}
           >
-            {formattedValue(momentLongitudinal)}
+            {momentLongitudinal}
           </div>
           <div
             className={`container__balanceSheetRow--armLateral responsiveDisplay`}
           >
-            {formattedValue(armLateral)}
+            {armLateral}
           </div>
           <div
             className={`container__balanceSheetRow--momentLateral responsiveDisplay`}
           >
-            {formattedValue(momentLateral)}
+            {momentLateral}
           </div>
         </>
       )}

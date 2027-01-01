@@ -7,34 +7,31 @@
   align-items: center;
   gap: 1rem;
   padding: 1rem;
-  width:100%;
+  width: 100%;
   background-color: $primary-color-1;
   border-radius: 0.5rem;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-
-
-      @include responsive-tablet {
-      width: 300px;
-    }
-
-  h2{
-    font-size:1.2rem;
-    color:$text-color-2;
-    font-weight: bold;
-  }
 
   transition:
     background-color 0.1s ease,
     color 0.1s ease,
     box-shadow 0.1s ease;
 
+  @include responsive-tablet {
+    width: 300px;
+  }
+
+  h2 {
+    font-size: 1.2rem;
+    color: $text-color-2;
+    font-weight: bold;
+  }
+
   &:hover,
   &.active {
     background-color: $primary-color-4;
     color: $primary-color-1;
     box-shadow: 0 6px 10px rgba(0, 0, 0, 0.15);
-
-
   }
 
   &:hover {

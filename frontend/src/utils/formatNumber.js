@@ -88,8 +88,8 @@ export const formatNumber = (value, decimals = 0) => {
 export const numberDecimals = (unit) => {
   switch (unit) {
     case "meters":
+      return 2
     case "kg":
-      return 3
     case "millimeters":
       return 0
     default:

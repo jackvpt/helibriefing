@@ -1,15 +1,28 @@
-@use "../../styles/utils/variables" as *;
-@use "../../styles/utils/mixins" as *;
+@use "../../styles/utils" as *;
 
 footer {
   display: flex;
   flex-direction: row;
   justify-content: flex-start;
-  background-color: $primary-color-2;
-  border:1px solid $primary-color-3;
-  padding: 0.5rem;
-  padding-left: 70px;
-  gap:2rem;
+  align-items: center;
+  gap:1rem;
+  padding-left: 1rem;
+  background-color: $primary-color-1;
   color: $text-color-2;
+}
 
+.container__footer {
+  &--item {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    height: 4rem;
+    padding: 0.5rem;
+    background-color: $primary-color-1;
+  }
+  &--separator {
+    width: 1px;
+    height: 3rem;
+    background-color: $primary-color-3;
+  }
 }

@@ -2,6 +2,7 @@
 import { useGetAllAircraftTypes } from "./useAircraftTypes"
 import { useGetAllCompanies } from "./useCompanies"
 import { useGetAllAircrafts } from "./useAircrafts"
+import { useGetAllConfigurations } from "./useConfigurations"
 
 /**
  * useAppData
@@ -14,6 +15,8 @@ export const useAppData = ({ enabled = true } = {}) => {
   const companies = useGetAllCompanies({ enabled })
   const aircraftTypes = useGetAllAircraftTypes({ enabled })
   const aircrafts = useGetAllAircrafts({ enabled })
+    const  configurations  = useGetAllConfigurations({ enabled })
+  
 
-  return { companies, aircraftTypes, aircrafts }
+  return { companies, aircraftTypes, aircrafts, configurations }
 }

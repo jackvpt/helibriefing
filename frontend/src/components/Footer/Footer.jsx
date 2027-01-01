@@ -17,14 +17,15 @@ const Footer = () => {
 
   return (
     <footer>
-      <div>
+      <div className="container__footer--item">
         {selectedAircraft?.registration
-          ? `${t("aircraft.selectedAircraft")} : ${selectedAircraft.aircraftType} | ${selectedAircraft.registration}`
+          ? `${selectedAircraft.aircraftType} | ${selectedAircraft.registration}`
           : t("aircraft.noAircraftSelected")}
       </div>
-      <div>
+      <div className="container__footer--separator"/>
+      <div className="container__footer--item">
         {selectedAircraft?.configuration
-          ? `${t("aircraft.selectedConfiguration")} : ${selectedAircraft.configuration}`
+          ? `${selectedAircraft.configuration}`
           : t("aircraft.noConfigurationSelected")}
       </div>
     </footer>

@@ -1,7 +1,7 @@
 // React
 import { formatNumber, numberDecimals } from "../../../../utils/formatNumber"
 
-const BalanceSheetContent = ({ data,units, Row, Container }) => {
+const BalanceSheetContent = ({ data, units, Row, Container }) => {
   const {
     selectedTrip,
     nbTrips,
@@ -16,8 +16,8 @@ const BalanceSheetContent = ({ data,units, Row, Container }) => {
     end,
   } = data
 
-  const formatValue = (value) => {
-   return formatNumber(value, numberDecimals(units.length))
+  const formattedValue = (value) => {
+    return formatNumber(value, numberDecimals(units.length))
   }
 
   return (
@@ -41,122 +41,145 @@ const BalanceSheetContent = ({ data,units, Row, Container }) => {
       <Row
         category="row"
         item="Aircraft"
-        weight={aircraft.weight}
-        momentLongitudinal={aircraft.moments.longitudinal}
-        momentLateral={aircraft.moments.lateral}
+        weight={formattedValue(aircraft.weight)}
+        momentLongitudinal={formattedValue(aircraft.moments.longitudinal)}
+        momentLateral={formattedValue(aircraft.moments.lateral)}
       />
 
       {/* Configuration */}
       <Row
         category="row"
         item="Configuration"
-        weight={configuration.weight.value}
-        momentLongitudinal={configuration.moments.longitudinal}
-        momentLateral={configuration.moments.lateral}
+        weight={formattedValue(configuration.weight.value)}
+        momentLongitudinal={formattedValue(configuration.moments.longitudinal)}
+        momentLateral={formattedValue(configuration.moments.lateral)}
       />
 
       {/* Empty equipped row */}
       <Row
         category="total"
         item="Empty equipped"
-        weight={emptyEquipped.weight}
-        momentLongitudinal={emptyEquipped.moments.longitudinal}
-        momentLateral={emptyEquipped.moments.lateral}
+        weight={formattedValue(emptyEquipped.weight)}
+        momentLongitudinal={formattedValue(emptyEquipped.moments.longitudinal)}
+        momentLateral={formattedValue(emptyEquipped.moments.lateral)}
       />
 
       {/* Bottom line */}
       <Row />
 
       {/* Elements rows */}
-      {elements.map((element, index) => (
-        <Row
-          key={index}
-          category="row"
-          item={element.name}
-          weight={element.weight}
-          momentLongitudinal={element.moments.longitudinal}
-          armLongitudinal={element.arm.longitudinal}
-          momentLateral={element.moments.lateral}
-          armLateral={element.arm.lateral}
-        />
-      ))}
+      {elements.map((element, index) => {
+        return (
+          element.weight > 0 && (
+            <Row
+              key={index}
+              category="row"
+              item={element.name}
+              weight={formattedValue(element.weight)}
+              momentLongitudinal={formattedValue(element.moments.longitudinal)}
+              armLongitudinal={formattedValue(element.arm.longitudinal)}
+              momentLateral={formattedValue(element.moments.lateral)}
+              armLateral={formattedValue(element.arm.lateral)}
+            />
+          )
+        )
+      })}
 
       {/* Payload row */}
-      <Row
-        category="total"
-        item="Payload"
-        weight={payload.weight}
-        momentLongitudinal={payload.moments.longitudinal}
-        momentLateral={payload.moments.lateral}
-        type="total"
-      />
-
-      {/* Bottom line */}
-      {payload.weight > 0 && <Row />}
+      {payload.weight > 0 && (
+        <>
+          <Row
+            category="total"
+            item="Payload"
+            weight={formattedValue(payload.weight)}
+            momentLongitudinal={formattedValue(payload.moments.longitudinal)}
+            momentLateral={formattedValue(payload.moments.lateral)}
+            type="total"
+          />
+          {/* Bottom line */}
+          <Row />
+        </>
+      )}
 
       {/* Zero fuel row */}
-      <Row
-        category="total"
-        item="Zero fuel"
-        weight={zeroFuel.weight}
-        momentLongitudinal={zeroFuel.moments.longitudinal}
-        armLongitudinal={formatValue(zeroFuel.arm.longitudinal)}
-        momentLateral={zeroFuel.moments.lateral}
-        armLateral={formatValue(zeroFuel.arm.lateral)}
-        type="total"
-      />
-
-      {/* Bottom line */}
-      {zeroFuel.weight > 0 && <Row />}
+      {payload.weight > 0 && (
+        <>
+          <Row
+            category="total"
+            item="Zero fuel"
+            weight={formattedValue(zeroFuel.weight)}
+            momentLongitudinal={formattedValue(zeroFuel.moments.longitudinal)}
+            armLongitudinal={formattedValue(zeroFuel.arm.longitudinal)}
+            momentLateral={formattedValue(zeroFuel.moments.lateral)}
+            armLateral={formattedValue(zeroFuel.arm.lateral)}
+            type="total"
+          />
+          {/* Bottom line */}
+          <Row />
+        </>
+      )}
 
       {/* Fuel start row */}
-      <Row
-        category="row"
-        item={selectedTrip === 0 ? "Take-off fuel" : "Trip start fuel"}
-        weight={fuel.startTotal}
-        type="total"
-      />
-
-      {/* Bottom line */}
-      {fuel.startTotal > 0 && <Row />}
+      {payload.weight > 0 && (
+        <>
+          <Row
+            category="row"
+            item={selectedTrip === 0 ? "Take-off fuel" : "Trip start fuel"}
+            weight={formattedValue(fuel.startTotal)}
+            type="total"
+          />
+          {/* Bottom line */}
+          <Row />
+        </>
+      )}
 
       {/* Trip start row */}
-      <Row
-        category="total"
-        item={selectedTrip === 0 ? "Take-off" : "Trip start"}
-        weight={start.weight}
-        momentLongitudinal={start.moments.longitudinal}
-        armLongitudinal={formatValue(start.arm.longitudinal)}
-        momentLateral={start.moments.lateral}
-        armLateral={formatValue(start.arm.lateral)}
-        type="total"
-      />
-
-      {/* Bottom line */}
-      {start.weight > 0 && <Row />}
+      {payload.weight > 0 && (
+        <>
+          <Row
+            category="total"
+            item={selectedTrip === 0 ? "Take-off" : "Trip start"}
+            weight={formattedValue(start.weight)}
+            momentLongitudinal={formattedValue(start.moments.longitudinal)}
+            armLongitudinal={formattedValue(start.arm.longitudinal)}
+            momentLateral={formattedValue(start.moments.lateral)}
+            armLateral={formattedValue(start.arm.lateral)}
+            type="total"
+          />
+          {/* Bottom line */}
+          <Row />
+        </>
+      )}
 
       {/* Fuel end row */}
-      <Row
-        category="row"
-        item={selectedTrip === nbTrips - 1 ? "Landing fuel" : "Trip end fuel"}
-        weight={fuel.endTotal}
-        type="total"
-      />
-
-      {/* Bottom line */}
-      {fuel.endTotal > 0 && <Row />}
+      {payload.weight > 0 && (
+        <>
+          <Row
+            category="row"
+            item={
+              selectedTrip === nbTrips - 1 ? "Landing fuel" : "Trip end fuel"
+            }
+            weight={formattedValue(fuel.endTotal)}
+            type="total"
+          />
+          {/* Bottom line */}
+          <Row />
+        </>
+      )}
 
       {/* Trip end row */}
-      <Row
-        category="total"
-        item={selectedTrip === nbTrips - 1 ? "Landing" : "Trip end"}
-        weight={end.weight}
-        momentLongitudinal={end.moments.longitudinal}
-        armLongitudinal={formatValue(end.arm.longitudinal)}
-        momentLateral={end.moments.lateral}
-        armLateral={formatValue(end.arm.lateral)}
-        type="total"
-      />
+      {payload.weight > 0 && (
+        <Row
+          category="total"
+          item={selectedTrip === nbTrips - 1 ? "Landing" : "Trip end"}
+          weight={formattedValue(end.weight)}
+          momentLongitudinal={formattedValue(end.moments.longitudinal)}
+          armLongitudinal={formattedValue(end.arm.longitudinal)}
+          momentLateral={formattedValue(end.moments.lateral)}
+          armLateral={formattedValue(end.arm.lateral)}
+          type="total"
+        />
+      )}
     </Container>
   )
 }
